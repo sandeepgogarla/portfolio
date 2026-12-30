@@ -15,11 +15,11 @@ colour, and the rest are grey. A tick is longer when something happened that day
 in the log.
 
 The colour means something too. It goes once around the colour wheel in a year, so every day has its own, and
-the whole site takes the colour of today. That is one line of arithmetic:
+the whole site takes the colour of today. That is two lines of arithmetic:
 
 ```ts
-const hueOf = (day: Day) =>
-  Math.round((610 - (360 * (dayOfYear(day) - 1)) / daysIn(yearOf(day))) % 360);
+const done = (day - 1) / daysInYear;
+const hue = (610 - 360 * done) % 360;
 ```
 
 Colours that change every day could make text hard to read on some Tuesday in March, and nobody would know
@@ -32,12 +32,12 @@ Everything the site says is in a folder of text files:
 
 ```text
 content/
-  profile.yaml    who this is about
-  work/           one file for each project
-  writing/        one file for each post
-  goals.yaml      what the year should bring
-  growth.yaml     numbers over time
-  log.yaml        one line for each day worth remembering
+  profile.yaml  who this is about
+  work/         a file for each project
+  writing/      a file for each post
+  goals.yaml    what I want to reach
+  growth.yaml   numbers over time
+  log.yaml      what happened when
 ```
 
 One command checks these files and puts them on the site. Away from the computer, there is a page to sign in

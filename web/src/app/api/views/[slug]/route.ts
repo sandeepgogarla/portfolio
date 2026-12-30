@@ -10,6 +10,7 @@ export async function POST(_: Request, { params }: RouteContext<"/api/views/[slu
     method: "POST",
     visitor: await getVisitor(),
   });
-  // Without a database there is no count, which the page knows how to handle.
-  return result.ok ? Response.json(result.data) : new Response(null, { status: 503 });
+  if (result.ok) return Response.json(result.data);
+  // Without a database nothing is counted, and nothing is wrong either.
+  return Response.json(null, { status: result.problem.code === "NOT_CONFIGURED" ? 200 : 503 });
 }

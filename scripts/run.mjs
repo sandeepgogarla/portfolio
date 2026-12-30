@@ -141,12 +141,18 @@ async function dev() {
       stdio: "inherit",
     }),
   ];
-  const stop = (code) => {
-    for (const child of processes) child.kill();
+  let stopping = false;
+  const stop = (code, patience) => {
+    if (stopping) return;
+    stopping = true;
     process.exitCode = code;
+    const stopAll = () => processes.forEach((child) => child.kill());
+    setTimeout(stopAll, patience).unref();
   };
-  for (const child of processes) child.on("exit", (code) => stop(code ?? 0));
-  for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => stop(0));
+  for (const child of processes) child.on("exit", (code) => stop(code ?? 0, 0));
+  // Ctrl+C reaches both programs without our help. Uvicorn can hang when it is told twice at once, so
+  // this waits a second before it stops what is still running.
+  for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => stop(0, 1_000));
 }
 
 // ─── For developers ──────────────────────────────────────────────────────────────

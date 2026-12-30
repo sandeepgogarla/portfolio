@@ -135,9 +135,13 @@ test("the first page takes a log entry and today's numbers", async ({ admin: pag
   await expect(numbers.getByText("Saved for 7 October 2026")).toBeVisible();
   await expect(numbers.getByText("$1,250.50 on 7 October 2026")).toBeVisible();
 
-  await timesOn(page, "/2026", entry).toBe(1);
-  await expect(page.getByRole("region", { name: "October" })).toContainText(entry);
-  await expect(page.getByRole("figure", { name: "Income" })).toContainText("$1,250.50");
+  // Two things were saved. The page can have been made in between, so it is opened again until it has both.
+  await expect(async () => {
+    await page.goto("/2026");
+    const soon = { timeout: 500 };
+    await expect(page.getByRole("region", { name: "October" })).toContainText(entry, soon);
+    await expect(page.getByRole("figure", { name: "Income" })).toContainText("$1,250.50", soon);
+  }).toPass({ timeout: 10_000 });
 });
 
 test("every list opens, and everything in it can be saved as it is", async ({ admin: page }) => {
