@@ -13,9 +13,9 @@ const COUNTABLE = 50;
 export function Goals({ goals, pace = false }: { goals: Goal[]; pace?: boolean }) {
   return (
     <ul className="grid gap-y-4">
-      {goals.map((goal) => (
+      {goals.map((goal, index) => (
         <li
-          key={goal.title}
+          key={index}
           className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 sm:grid-cols-[11rem_1fr_auto]"
         >
           <span>{goal.title}</span>

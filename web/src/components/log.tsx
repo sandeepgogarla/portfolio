@@ -19,11 +19,8 @@ export function Log({ events }: { events: Event[] }) {
         <section key={month} aria-label={formatMonth(items[0]!.day)}>
           <h3 className="font-medium">{formatMonth(items[0]!.day)}</h3>
           <ol className="mt-2">
-            {items.map((event) => (
-              <li
-                key={`${event.day}${event.kind}${event.title}`}
-                className="grid grid-cols-[1.5rem_auto_1fr] gap-x-3 py-1"
-              >
+            {items.map((event, index) => (
+              <li key={index} className="grid grid-cols-[1.5rem_auto_1fr] gap-x-3 py-1">
                 <time dateTime={event.day} className="text-right text-muted tabular-nums">
                   <span aria-hidden="true">{Number(event.day.slice(8))}</span>
                   <span className="sr-only">{formatDayAndMonth(event.day)}</span>

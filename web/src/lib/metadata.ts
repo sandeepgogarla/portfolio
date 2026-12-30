@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 
-/** What search engines and link previews show for one page. */
+/**
+ * What search engines and link previews show for one page. Next.js copies the title and the description
+ * into the preview by itself. A page that adds its own `openGraph` loses the picture it would inherit
+ * from (site)/opengraph-image.tsx, so only posts have one: they bring their own picture.
+ */
 export function describe({
   title,
   description,
@@ -16,9 +20,6 @@ export function describe({
     title,
     description,
     alternates: { canonical: path },
-    openGraph: article
-      ? { type: "article", title, description, url: path, ...article }
-      : { type: "website", title, description, url: path },
-    twitter: { card: "summary_large_image", title, description },
+    ...(article && { openGraph: { type: "article", title, description, url: path, ...article } }),
   };
 }

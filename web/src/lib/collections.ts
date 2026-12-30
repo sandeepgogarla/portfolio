@@ -1,6 +1,6 @@
 import type { Schemas } from "./api";
-import { formatAmount, formatDate } from "./format";
-import { workKinds, workStatuses } from "./labels";
+import { formatAmount, formatDate } from "./format.ts";
+import { workKinds, workStatuses } from "./labels.ts";
 
 // Everything you can edit in the admin, and how to ask for it. The types come from the Python models by
 // way of the API, so a field that is missing here, or that no longer exists there, does not compile.

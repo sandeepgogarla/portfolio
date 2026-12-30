@@ -8,6 +8,7 @@ const monthAndYear = dateFormat({ month: "short", year: "numeric" });
 const dayAndMonth = dateFormat({ day: "numeric", month: "long" });
 const month = dateFormat({ month: "long" });
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const cents = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const at = (day: Day) => new Date(`${day}T00:00:00Z`);
 
@@ -31,7 +32,9 @@ type Affixes = { prefix: string; suffix: string };
 export function formatAmount(value: number, { prefix, suffix }: Affixes) {
   const space = /^\p{Letter}{2,}/u.test(suffix) ? " " : "";
   const sign = value < 0 ? "-" : "";
-  return `${sign}${prefix}${formatNumber(Math.abs(value))}${space}${suffix}`;
+  // Something in front of a number is a currency, and nobody writes $12.5.
+  const format = prefix && !Number.isInteger(value) ? cents : number;
+  return `${sign}${prefix}${format.format(Math.abs(value))}${space}${suffix}`;
 }
 
 /** "3 posts", "1 post" */
@@ -41,3 +44,12 @@ export const plural = (count: number, one: string, many = `${one}s`) =>
 /** "design, code and hosting" */
 export const inWords = (items: string[]) =>
   new Intl.ListFormat("en-GB", { type: "conjunction" }).format(items);
+
+/** The first paragraph of a Markdown text, without the Markdown. */
+export const firstParagraph = (markdown: string) =>
+  markdown
+    .trim()
+    .split(/\n\s*\n/)[0]!
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ");

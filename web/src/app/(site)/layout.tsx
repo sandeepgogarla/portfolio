@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { SiteChrome } from "@/components/site-chrome";
 import { getSite } from "@/lib/content";
+import { firstParagraph } from "@/lib/format";
 import { siteUrl } from "@/lib/site-url";
 
 /**
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     title: { default: `${profile.name}, ${profile.role}`, template: `%s | ${profile.name}` },
-    description: profile.intro.split("\n\n")[0],
+    description: firstParagraph(profile.intro),
     applicationName: profile.name,
     authors: [{ name: profile.name, url: siteUrl }],
     // Sample content has no business in search results.

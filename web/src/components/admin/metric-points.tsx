@@ -38,7 +38,6 @@ export async function MetricPoints({ id, metric }: { id: number; metric: Item })
           </ul>
         </Section>
       )}
-      <h2 className="mt-14 font-semibold">How it is shown</h2>
     </>
   );
 }

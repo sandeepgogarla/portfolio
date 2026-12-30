@@ -22,7 +22,7 @@ test("signing out ends the session itself, and leaves nothing behind in the brow
   const [session] = (await context.cookies()).filter((cookie) => cookie.name === "session");
   expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/admin" });
 
-  await page.getByRole("link", { name: "Enquiries" }).click();
+  await page.getByRole("link", { name: "Enquiries", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Enquiries" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
@@ -39,7 +39,7 @@ test("a post goes from draft to published to deleted", async ({ admin: page }) =
   const address = `/writing/${title.toLowerCase().replaceAll(" ", "-")}`;
   const status = async () => (await page.request.get(address)).status();
 
-  await page.getByRole("link", { name: "Writing" }).click();
+  await page.getByRole("link", { name: "Writing", exact: true }).click();
   await page.getByRole("link", { name: "Add a post" }).click();
   await field(page, "Title").fill(title);
   await field(page, "In one sentence").fill("How to stack them.");
@@ -87,7 +87,7 @@ test("a link opens a form as it is now, and Back brings back what you typed", as
   await add.click();
   await expect(field(page, "What happened")).toHaveValue("");
   await field(page, "What happened").fill("Half a thought");
-  await page.getByRole("link", { name: "Enquiries" }).click();
+  await page.getByRole("link", { name: "Enquiries", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Enquiries" })).toBeVisible();
   await page.goBack();
   await expect(field(page, "What happened")).toHaveValue("Half a thought");
@@ -133,11 +133,11 @@ test("the first page takes a log entry and today's numbers", async ({ admin: pag
   await numbers.getByLabel("Day").fill("2026-10-07");
   await numbers.getByRole("button").click();
   await expect(numbers.getByText("Saved for 7 October 2026")).toBeVisible();
-  await expect(numbers.getByText("$1,250.5 on 7 October 2026")).toBeVisible();
+  await expect(numbers.getByText("$1,250.50 on 7 October 2026")).toBeVisible();
 
   await timesOn(page, "/2026", entry).toBe(1);
   await expect(page.getByRole("region", { name: "October" })).toContainText(entry);
-  await expect(page.getByRole("figure", { name: "Income" })).toContainText("$1,250.5");
+  await expect(page.getByRole("figure", { name: "Income" })).toContainText("$1,250.50");
 });
 
 test("every list opens, and everything in it can be saved as it is", async ({ admin: page }) => {
@@ -156,7 +156,7 @@ test("every list opens, and everything in it can be saved as it is", async ({ ad
 
 test("a number that a goal follows cannot be deleted by accident", async ({ admin: page }) => {
   await page.goto("/admin/metrics");
-  await page.getByRole("link", { name: "Readers" }).click();
+  await page.getByRole("link", { name: "Readers", exact: true }).click();
   await page.getByText("Delete", { exact: true }).last().click();
   await page.getByRole("button", { name: "Delete this number" }).click();
   await expect(page.getByText("A goal follows this number.")).toBeVisible();
@@ -170,7 +170,7 @@ test("the password can be changed only by somebody who knows it", async ({ admin
   await expect(page.getByText("That password is not right.")).toBeVisible();
 
   // Next.js keeps this page in the background. A password should not stay there with it.
-  await page.getByRole("link", { name: "Enquiries" }).click();
+  await page.getByRole("link", { name: "Enquiries", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Enquiries" })).toBeVisible();
   await expect(page.locator("input[type=password]").first()).toHaveValue("");
 });

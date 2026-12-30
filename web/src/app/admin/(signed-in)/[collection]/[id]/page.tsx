@@ -25,19 +25,27 @@ export default async function ItemPage({ params }: Props) {
   const { one, fields, row, page } = collections[name];
   const item = await readAdmin<Item>(`/${name}/${id}`);
 
+  const form = (
+    <EditForm
+      fields={fields}
+      item={item}
+      action={saveItem.bind(null, name, id)}
+      button="Save"
+      page={page?.(item)}
+    />
+  );
+
   return (
     <Fresh>
       <PageTitle>{row(item).title}</PageTitle>
-      {name === "metrics" && <MetricPoints id={id} metric={item} />}
-      <div className="mt-10">
-        <EditForm
-          fields={fields}
-          item={item}
-          action={saveItem.bind(null, name, id)}
-          button="Save"
-          page={page?.(item)}
-        />
-      </div>
+      {name === "metrics" ? (
+        <>
+          <MetricPoints id={id} metric={item} />
+          <Section title="How it is shown">{form}</Section>
+        </>
+      ) : (
+        <div className="mt-10">{form}</div>
+      )}
       {typeof item.body === "string" && item.body && (
         <Section title="How the saved text looks">
           <Prose>{item.body}</Prose>

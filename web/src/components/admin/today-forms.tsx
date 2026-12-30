@@ -73,7 +73,7 @@ export function NumbersForm({ metrics }: { metrics: Metric[] }) {
           name="day"
           type="date"
           label="Day"
-          hint="Saving again for the same day replaces it."
+          hint="Each day holds one value."
           defaultValue={today ?? ""}
           error={state.fields?.day}
         />

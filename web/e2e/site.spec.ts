@@ -146,6 +146,28 @@ test("addresses that do not exist answer with a real 404", async ({ page }) => {
   }
 });
 
+test("every page has a title, a description and a picture for link previews", async ({ page, request }) => {
+  const seen = new Set<string>();
+  for (const address of ["/", "/work", "/work/engine", "/writing", "/writing/on-loops", "/2026", "/guestbook", "/hire"]) {
+    await page.goto(address);
+    const content = (name: string) =>
+      page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute("content");
+    const description = await content("description");
+    expect(description, address).toBeTruthy();
+    expect(description, address).not.toMatch(/[[\]*_`]/);
+    expect(seen, address).not.toContain(description);
+    seen.add(description!);
+    expect(await page.title(), address).toContain("Ada Lovelace");
+    expect(await content("twitter:card"), address).toBe("summary_large_image");
+    const canonical = page.locator("link[rel=canonical]");
+    expect(new URL((await canonical.getAttribute("href"))!).pathname).toBe(address);
+
+    const picture = await request.get((await content("og:image"))!);
+    expect(picture.status(), address).toBe(200);
+    expect(picture.headers()["content-type"], address).toBe("image/png");
+  }
+});
+
 test("feeds and maps list what is public, and nothing else", async ({ request }) => {
   const feed = await (await request.get("/rss.xml")).text();
   expect(feed).toContain("<title>The first program</title>");

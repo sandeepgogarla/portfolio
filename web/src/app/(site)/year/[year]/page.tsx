@@ -6,9 +6,9 @@ import { Goals } from "@/components/goals";
 import { GrowthChart } from "@/components/growth-chart";
 import { Log } from "@/components/log";
 import { Section } from "@/components/section";
-import { getSite, getYear, type YearReport } from "@/lib/content";
-import { inWords, plural } from "@/lib/format";
+import { getSite, getYear } from "@/lib/content";
 import { describe } from "@/lib/metadata";
+import { summarize } from "@/lib/summary";
 
 // Visitors see /2027. next.config.ts sends that here.
 
@@ -41,7 +41,7 @@ export default async function YearPage({ params }: PageProps<"/year/[year]">) {
       <h1 className="-ml-[0.04em] text-[clamp(2.75rem,12vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.05em]">
         {year}
       </h1>
-      <p className="mt-4 text-muted">{summary(report)}</p>
+      <p className="mt-4 text-muted">{summarize(report)}</p>
 
       {report.goals.length > 0 && (
         <Section title="Goals">
@@ -87,15 +87,4 @@ export default async function YearPage({ params }: PageProps<"/year/[year]">) {
       )}
     </>
   );
-}
-
-/** "2 products and 5 posts so far." */
-function summary({ counts }: YearReport) {
-  const parts = [
-    counts.products && plural(counts.products, "product"),
-    counts.clients && plural(counts.clients, "client project"),
-    counts.projects && plural(counts.projects, "side project"),
-    counts.writing && plural(counts.writing, "post"),
-  ].filter((part) => part !== 0);
-  return parts.length > 0 ? `${inWords(parts)}.` : "What I plan to make, and what I made.";
 }

@@ -66,7 +66,7 @@ function Introduction({ profile }: { profile: Profile }) {
       {photo && (
         <Image
           src={photo}
-          alt={`${name}, looking at you`}
+          alt={name}
           width={88}
           height={88}
           loading="eager"

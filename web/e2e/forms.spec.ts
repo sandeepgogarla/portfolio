@@ -25,7 +25,7 @@ test("an enquiry reaches the admin, where it can be followed up", async ({ page,
   await enquiry.getByRole("button", { name: "Save" }).click();
   await expect(enquiry).toHaveCount(0); // it is no longer a new one
 
-  await admin.getByRole("link", { name: "Won" }).click();
+  await admin.getByRole("link", { name: "Won", exact: true }).click();
   await expect(enquiry.getByLabel("Your notes")).toHaveValue("Starts in March");
   await enquiry.getByText("Delete", { exact: true }).click();
   await enquiry.getByRole("button", { name: "Delete this enquiry" }).click();
