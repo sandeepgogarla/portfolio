@@ -65,6 +65,28 @@ def test_today_follows_your_time_zone(api: Api) -> None:
     assert api("GET", "/v1/posts/later").status_code == 404
 
 
+# ─── The whole site at once ──────────────────────────────────────────────────────
+
+
+def test_a_build_can_start_from_everything_visitors_see(api: Api) -> None:
+    api("POST", "/v1/posts/hello/views")
+    for message in ("Lovely site", "Buy my pills"):
+        body = {"request_id": str(uuid4()), "name": "Grace", "message": message}
+        api("POST", "/v1/guestbook", json=body, visitor=message)
+    with db.transaction() as conn:
+        conn.execute("update guestbook_entries set status = 'approved' where message = 'Lovely site'")
+
+    whole = api("GET", "/v1/snapshot").json()
+    assert whole["site"] == api("GET", "/v1/site").json()
+    assert whole["guestbook"] == api("GET", "/v1/guestbook").json()
+    assert whole["work"] == [api("GET", f"/v1/work/{slug}").json() for slug in ("next", "shop")]
+    assert whole["posts"] == [api("GET", "/v1/posts/hello").json()]
+    assert whole["posts"][0]["view_count"] == 1
+    assert whole["years"] == [api("GET", f"/v1/years/{year}").json() for year in whole["site"]["years"]]
+    for hidden in ("pills", "Secret client", "Unfinished", "Scheduled", "4300"):
+        assert hidden not in str(whole)
+
+
 # ─── Views ───────────────────────────────────────────────────────────────────────
 
 

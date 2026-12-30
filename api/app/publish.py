@@ -4,9 +4,12 @@ These are plain functions of (content, today). The API calls them with rows from
 `npm run content` calls them with the files in content/, which is why both always agree.
 """
 
+import json
 from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from functools import lru_cache
+from hashlib import sha256
 from zoneinfo import ZoneInfo
 
 from .models import (
@@ -163,11 +166,22 @@ def year_report(content: Content, year: int, today: date) -> YearReport | None:
     )
 
 
+@lru_cache
+def shape() -> str:
+    """A short fingerprint of the models a snapshot is made of."""
+    schema = Snapshot.model_json_schema()
+    return sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()[:12]
+
+
 def snapshot(content: Content, today: date) -> Snapshot:
     front = site(content, today)
     return Snapshot(
+        shape=shape(),
         site=front,
         work=[WorkDetail.model_validate(x) for x in public_work(content.work)],
-        posts=[PostDetail.model_validate(x) for x in public_posts(content.posts, today)],
+        posts=[
+            PostDetail(body=post.body, **summary.model_dump())
+            for post, summary in zip(public_posts(content.posts, today), front.posts, strict=True)
+        ],
         years=[report for year in front.years if (report := year_report(content, year, today))],
     )

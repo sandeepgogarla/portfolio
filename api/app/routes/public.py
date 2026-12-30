@@ -16,6 +16,7 @@ from ..models import (
     PostDetail,
     Received,
     Site,
+    Snapshot,
     Views,
     WorkDetail,
     YearReport,
@@ -36,11 +37,31 @@ def _content(conn: Connection, *, long: bool = False) -> Content:
     return content
 
 
+def _approved_messages(conn: Connection) -> list[GuestbookEntry]:
+    rows = conn.execute(
+        """
+        select id, name, message, created_at::date as day from guestbook_entries
+        where status = 'approved' order by created_at desc, id desc limit 200
+        """
+    ).fetchall()
+    return [GuestbookEntry(**row) for row in rows]
+
+
 @router.get("/site")
 def read_site() -> Site:
     with transaction() as conn:
         content = _content(conn)
     return publish.site(content, publish.today_in(content.profile.timezone))
+
+
+@router.get("/snapshot")
+def read_snapshot() -> Snapshot:
+    """The whole site in one answer. The next build starts from it."""
+    with transaction() as conn:
+        content = _content(conn, long=True)
+        guestbook = _approved_messages(conn)
+    whole = publish.snapshot(content, publish.today_in(content.profile.timezone))
+    return whole.model_copy(update={"guestbook": guestbook})
 
 
 @router.get("/years/{year}")
@@ -113,13 +134,7 @@ def count_view(slug: str, address: VisitorAddress = "", agent: VisitorAgent = ""
 @router.get("/guestbook")
 def read_guestbook() -> list[GuestbookEntry]:
     with transaction() as conn:
-        rows = conn.execute(
-            """
-            select id, name, message, created_at::date as day from guestbook_entries
-            where status = 'approved' order by created_at desc, id desc limit 200
-            """
-        ).fetchall()
-    return [GuestbookEntry(**row) for row in rows]
+        return _approved_messages(conn)
 
 
 @router.post("/guestbook", status_code=201)

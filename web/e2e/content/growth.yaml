@@ -1,0 +1,21 @@
+- slug: readers
+  label: Readers
+  points:
+    2026-01-05: 120
+    2026-02-02: 180
+    2026-03-02: 260
+    2026-04-06: 240
+    2026-05-04: 390
+    2026-06-01: 520
+    2026-07-06: 702
+
+- slug: income
+  label: Income
+  prefix: $
+  points:
+    2026-07-01: 900
+
+- slug: subscribers
+  label: Subscribers
+  points:
+    2026-07-01: 12

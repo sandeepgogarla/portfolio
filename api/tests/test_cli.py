@@ -153,7 +153,14 @@ def test_private_things_in_a_public_folder_are_pointed_out(project: Path, run: R
 
 
 @pytest.mark.parametrize(
-    ("answer", "expected"), [(200, "Refreshed"), (401, "answered 401"), (0, "did not answer")]
+    ("answer", "expected"),
+    [
+        (200, "Refreshed https://ada.dev"),
+        (401, "API_SECRET has to be the same there and in .env"),
+        (503, "it cannot reach its database"),
+        (500, "it answered 500"),
+        (0, "did not answer"),
+    ],
 )
 def test_the_live_site_is_told(
     project: Path, run: Run, monkeypatch: pytest.MonkeyPatch, answer: int, expected: str

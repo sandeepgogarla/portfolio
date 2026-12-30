@@ -1,0 +1,15 @@
+- year: 2026
+  title: Ship products
+  target: 3
+  tracks: products
+
+- year: 2026
+  title: Publish posts
+  target: 24
+  tracks: writing
+
+- year: 2026
+  title: Reach readers
+  target: 1000
+  tracks: metric
+  metric: readers

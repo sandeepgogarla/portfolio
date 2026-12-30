@@ -393,20 +393,22 @@ class YearReport(BaseModel):
     events: list[Event]
 
 
-class Snapshot(BaseModel):
-    """The site as one file, for builds and for running without a database."""
-
-    site: Site
-    work: list[WorkDetail]
-    posts: list[PostDetail]
-    years: list[YearReport]
-
-
 class GuestbookEntry(BaseModel):
     id: int
     name: str
     message: str
     day: date
+
+
+class Snapshot(BaseModel):
+    """The site as one file, for builds and for running without a database."""
+
+    shape: str  # differs whenever these models differ, so a build never uses a file it cannot read
+    site: Site
+    work: list[WorkDetail]
+    posts: list[PostDetail]
+    years: list[YearReport]
+    guestbook: list[GuestbookEntry] | None = None  # only the database knows these
 
 
 # ─── What visitors send ──────────────────────────────────────────────────────────

@@ -88,17 +88,21 @@ def _refresh_site() -> None:
             headers={"Authorization": f"Bearer {settings.api_secret}"},
             timeout=20,
         )
-        response.raise_for_status()
-    except httpx2.HTTPStatusError as exc:
-        print(
-            f"{settings.site_url} answered {exc.response.status_code} when asked to refresh. Check that "
-            "API_SECRET is the same there and in .env. The change shows up by itself within an hour."
-        )
     except httpx2.HTTPError:
         if not is_local(settings.site_url):
             print(f"{settings.site_url} did not answer. The change shows up there by itself within an hour.")
-    else:
+        return
+    if response.is_success:
         print(f"Refreshed {settings.site_url}")
+    elif response.status_code == 401:
+        print(f"{settings.site_url} was not refreshed: API_SECRET has to be the same there and in .env.")
+    elif response.status_code == 503:
+        print(
+            f"{settings.site_url} was not refreshed: it is online, but it cannot reach its database. Check "
+            "the environment variables there. Until then it keeps showing what it has."
+        )
+    else:
+        print(f"{settings.site_url} was not refreshed: it answered {response.status_code}.")
 
 
 def push(*, yes: bool, overwrite: bool) -> None:

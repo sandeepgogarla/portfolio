@@ -1,0 +1,27 @@
+# A made-up site for the browser tests. Your own content/ can change without breaking them.
+
+name: Ada Lovelace
+handle: ada
+pronunciation: AY-da LUV-lace
+role: Programmer
+location: London
+intro: |
+  I write programs for machines that do not exist yet. Here is [some of my work](/work).
+
+  In 2026 I am counting everything I finish.
+email: ada@example.com
+availability: limited
+focus_year: 2026
+links:
+  - label: GitHub
+    url: https://github.com/ada
+services:
+  - title: Programs
+    description: Written, checked by hand and explained in the margin.
+    price: From $900
+  - title: Second opinions
+    description: I read your plans and tell you what will break.
+testimonials:
+  - quote: She understood the engine better than I did, and I built it.
+    author: Charles Babbage
+    role: Engine builder

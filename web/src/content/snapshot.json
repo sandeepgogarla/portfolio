@@ -1,4 +1,5 @@
 {
+  "shape": "bf9c2ff34c30",
   "site": {
     "profile": {
       "is_sample": true,
@@ -277,5 +278,6 @@
         }
       ]
     }
-  ]
+  ],
+  "guestbook": null
 }
