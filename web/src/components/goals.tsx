@@ -62,7 +62,8 @@ function Tally({ filled, total }: { filled: number; total: number }) {
 
 function Meter({ share }: { share: number }) {
   return (
-    <span className="block h-2 overflow-hidden rounded-full bg-(--empty)">
+    // Without the last two classes, high-contrast modes and printers leave the colours out.
+    <span className="block h-2 overflow-hidden rounded-full bg-(--empty) forced-color-adjust-none [print-color-adjust:exact]">
       <span
         className="block h-full rounded-full bg-(--day-2)"
         style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }}

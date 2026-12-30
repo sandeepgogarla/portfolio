@@ -15,7 +15,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
     <div className="shell">
       <a
         href="#content"
-        className="button fixed top-3 left-4 z-20 -translate-y-20 focus-visible:translate-y-0"
+        className="button fixed top-3 left-4 z-20 -translate-y-20 focus-visible:translate-y-0 print:hidden"
       >
         Skip to the text
       </a>

@@ -214,7 +214,8 @@
     align-items: center;
     justify-content: center;
     min-height: 2.5rem;
-    padding: 0.4375rem 1.125rem;
+    padding: 0.375rem 1.0625rem;
+    border: 1px solid transparent; /* high-contrast modes draw it, and drop the background */
     border-radius: 999px;
     background: var(--ink);
     color: var(--paper);
@@ -331,6 +332,13 @@
 
   .menu a[aria-current="page"] svg {
     color: var(--accent);
+  }
+
+  @media (forced-colors: active) {
+    .menu a[aria-current="page"] {
+      text-decoration: underline 2px;
+      text-underline-offset: 0.3em;
+    }
   }
 
   .menu a:focus-visible {
@@ -475,7 +483,18 @@
   }
 }
 
+/* Paper is white, and browsers leave out backgrounds. */
 @media print {
+  :root[data-theme] {
+    color-scheme: light;
+  }
+
+  .button {
+    border-color: var(--ink);
+    background: none;
+    color: var(--ink);
+  }
+
   .shell {
     display: block;
   }
