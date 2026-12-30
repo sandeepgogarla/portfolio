@@ -13,7 +13,7 @@ export function SmartLink({
 }) {
   const isPage = /^\/(?!\/)/.test(href) && !/\.\w+$/.test(href);
   return isPage ? (
-    <Link href={href} className={className}>
+    <Link href={href} prefetch className={className}>
       {children}
     </Link>
   ) : (

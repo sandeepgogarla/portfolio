@@ -229,18 +229,22 @@ def password(*, only_if_missing: bool) -> None:
         migrate.run(conn)
         if only_if_missing and conn.execute("select 1 from admin_account").fetchone():
             return
-    if sys.stdin.isatty():
-        print(
-            f"Choose the password for /admin. At least {MIN_PASSWORD} characters; nothing shows as you type."
-        )
-        new = getpass.getpass("New password: ")
-        if getpass.getpass("Type it again: ") != new:
-            raise Stop("Those two were different. Nothing was changed.")
-    else:
-        new = sys.stdin.readline().rstrip("\r\n")
+    new = _ask_for_password() if sys.stdin.isatty() else sys.stdin.readline().rstrip("\r\n")
     with db.transaction() as conn:
         set_admin_password(conn, new)
     print("Saved. Sign in at /admin. Any device that was signed in has been signed out.")
+
+
+def _ask_for_password() -> str:
+    print(f"Choose the password for /admin. At least {MIN_PASSWORD} characters; nothing shows as you type.")
+    while True:
+        new = getpass.getpass("New password: ")
+        if len(new) < MIN_PASSWORD:
+            print(f"That one is too short. Use at least {MIN_PASSWORD} characters.")
+        elif getpass.getpass("Type it again: ") != new:
+            print("Those two were different. Try again.")
+        else:
+            return new
 
 
 def openapi() -> None:

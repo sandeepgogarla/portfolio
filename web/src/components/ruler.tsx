@@ -71,6 +71,7 @@ export function Ruler({ year, marks }: { year: number; marks: Mark[] }) {
       <InlineScript>{elapsedScript(year)}</InlineScript>
       <Link
         href={`/${year}`}
+        prefetch
         className="ruler"
         style={pointed === null ? undefined : ({ "--at": (pointed - 0.5) / days } as CSSProperties)}
         onPointerMove={point}

@@ -13,6 +13,9 @@ import { describe } from "@/lib/metadata";
 import { atLeastOne } from "@/lib/params";
 import { absolute, siteUrl } from "@/lib/site-url";
 
+/** Links load these pages ahead. One that nobody opened before is made first, so an unknown address is a real 404. */
+export const instant = false;
+
 export async function generateStaticParams() {
   const { posts } = await getSite();
   return atLeastOne(posts.map(({ slug }) => ({ slug })));
@@ -80,7 +83,7 @@ function Neighbour({ label, post }: { label: string; post: { slug: string; title
   return (
     <p>
       <span className="block text-[0.9375rem] text-muted">{label}</span>
-      <Link href={`/writing/${post.slug}`} className="link">
+      <Link href={`/writing/${post.slug}`} prefetch className="link">
         {post.title}
       </Link>
     </p>

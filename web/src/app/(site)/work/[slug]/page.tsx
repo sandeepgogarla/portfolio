@@ -11,6 +11,9 @@ import { formatDate, inWords } from "@/lib/format";
 import { describe } from "@/lib/metadata";
 import { atLeastOne } from "@/lib/params";
 
+/** Links load these pages ahead. One that nobody opened before is made first, so an unknown address is a real 404. */
+export const instant = false;
+
 export async function generateStaticParams() {
   const { work } = await getSite();
   return atLeastOne(work.map(({ slug }) => ({ slug })));

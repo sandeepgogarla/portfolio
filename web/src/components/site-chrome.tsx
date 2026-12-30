@@ -36,7 +36,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
         <Ruler year={profile.focus_year} marks={marks} />
         <div className="glow" />
         <div className="column mt-4 sm:mt-8">
-          <Nav items={pages} label="Pages" />
+          <Nav items={pages} label="Pages" prefetch />
           {profile.is_sample && <SampleNote />}
         </div>
       </header>

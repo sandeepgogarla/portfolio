@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string };
 
-export function Nav({ items, label }: { items: Item[]; label: string }) {
+export function Nav({ items, label, prefetch }: { items: Item[]; label: string; prefetch?: boolean }) {
   // On the server the year page still has its internal address, /year/2027.
   const path = usePathname().replace(/^\/year(?=\/)/, "");
   const isCurrent = (href: string) =>
@@ -18,6 +18,7 @@ export function Nav({ items, label }: { items: Item[]; label: string }) {
           <li key={href}>
             <Link
               href={href}
+              prefetch={prefetch}
               aria-current={isCurrent(href) ? "page" : undefined}
               className="inline-block py-1 text-muted decoration-accent decoration-2 underline-offset-[0.4em] transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline"
             >

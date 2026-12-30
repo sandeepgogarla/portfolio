@@ -12,6 +12,9 @@ import { summarize } from "@/lib/summary";
 
 // Visitors see /2027. next.config.ts sends that here.
 
+/** Links load these pages ahead. One that nobody opened before is made first, so an unknown address is a real 404. */
+export const instant = false;
+
 export async function generateStaticParams() {
   const { years } = await getSite();
   return years.map((year) => ({ year: String(year) }));
@@ -78,7 +81,7 @@ export default async function YearPage({ params }: PageProps<"/year/[year]">) {
           {others.map((other, index) => (
             <span key={other}>
               {index > 0 && ", "}
-              <Link href={`/${other}`} className="link text-ink">
+              <Link href={`/${other}`} prefetch className="link text-ink">
                 {other}
               </Link>
             </span>

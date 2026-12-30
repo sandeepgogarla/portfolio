@@ -183,6 +183,18 @@ def test_the_live_site_is_told(
     assert len(asked) == 1  # the secret never travels unencrypted
 
 
+def test_a_mistyped_password_is_asked_for_again(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    right, wrong = "a long enough password", "a lomg enough password"
+    typed = iter(["short", right, wrong, right, right])
+    monkeypatch.setattr("getpass.getpass", lambda _: next(typed))
+    assert cli._ask_for_password() == right
+    output = capsys.readouterr().out
+    assert "That one is too short." in output
+    assert "Those two were different." in output
+
+
 def test_setting_the_admin_password(project: Path, run: Run) -> None:
     assert run("password", typed="short\n") == (1, "Use at least 12 characters.\n")
     code, output = run("password", typed="a long enough password\r\n")
