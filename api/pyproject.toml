@@ -1,0 +1,58 @@
+[project]
+name = "portfolio-api"
+version = "1.0.0"
+description = "Content, enquiries and admin for the portfolio site"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.170",
+  "psycopg[binary]>=3.3",
+  "psycopg-pool>=3.3",
+  "pydantic-settings>=2.16",
+  "pyyaml>=6.0",
+  "tzdata>=2026.1",
+  "uvicorn>=0.58",
+  "httpx2>=2.18",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "ruff>=0.17",
+  "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.vercel]
+entrypoint = "app.main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_classes = []  # tests are functions; Testimonial is not one
+addopts = "-q"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "S", "T20", "RUF", "PT", "DTZ"]
+ignore = [
+  "RUF001", # typographic quotes in user-facing copy are deliberate
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"app/cli.py" = ["T20"] # printing is what a command line does
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Security"]
+
+[tool.mypy]
+strict = true
+packages = ["app"]
+plugins = ["pydantic.mypy"]

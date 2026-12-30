@@ -1,0 +1,28 @@
+# A small, fixed site for the tests. Your own content/ can change without breaking them.
+
+is_sample: true
+name: Ada Lovelace
+handle: ada
+role: Developer
+location:             # empty on purpose
+photo:                # empty on purpose
+intro: |
+  I build things.
+
+  And I count them.
+email: you@example.com
+availability: open
+availability_note: Taking on work
+focus_year: 2027
+links:
+  - label: GitHub
+    url: https://github.com/ada
+  # - label: X
+  #   url: https://x.com/ada
+services:
+  - title: Websites
+    description: Fast ones.
+    price:            # empty on purpose
+  - title: Web apps
+testimonials:
+  # empty on purpose

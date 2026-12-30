@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Installed or generated
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Computers
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+- slug: followers
+  label: Followers
+  points:
+    2027-01-01: 120
+    2027-01-08: 134.5
+
+- slug: newsletter
+  label: Newsletter readers
+  points:

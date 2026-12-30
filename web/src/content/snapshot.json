@@ -1,0 +1,281 @@
+{
+  "site": {
+    "profile": {
+      "is_sample": true,
+      "name": "Sandeep Gogarla",
+      "handle": "sandeepgogarla",
+      "pronunciation": "",
+      "pronunciation_audio": "",
+      "role": "Freelance web developer",
+      "location": "",
+      "timezone": "UTC",
+      "intro": "I build websites and the software behind them, and I take on freelance work.\n\nIn 2027 I am counting everything I ship in public, so you can see how I work before you hire me.",
+      "email": "you@example.com",
+      "photo": "",
+      "resume": "",
+      "availability": "open",
+      "availability_note": "Taking on freelance projects for 2027",
+      "focus_year": 2027
+    },
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/sandeepgogarla"
+      }
+    ],
+    "services": [
+      {
+        "title": "Websites",
+        "description": "A fast site for your business that you can edit yourself, from the first sketch to launch day.",
+        "price": ""
+      },
+      {
+        "title": "Web apps",
+        "description": "The whole product, from the screens people use to the API, database and sign-in behind them.",
+        "price": ""
+      },
+      {
+        "title": "Fixing what you have",
+        "description": "Bugs, slow pages and half-finished features in something you already run.",
+        "price": ""
+      }
+    ],
+    "testimonials": [],
+    "work": [
+      {
+        "slug": "this-website",
+        "kind": "project",
+        "title": "This website",
+        "summary": "My portfolio, and a public count of everything I ship in 2027.",
+        "status": "building",
+        "role": "",
+        "client": "",
+        "outcome": "",
+        "stack": [
+          "Next.js",
+          "FastAPI",
+          "Postgres"
+        ],
+        "url": "",
+        "repo": "https://github.com/sandeepgogarla/portfolio",
+        "cover": "",
+        "cover_alt": "",
+        "started_on": "2026-12-30",
+        "shipped_on": null,
+        "featured": true
+      },
+      {
+        "slug": "your-client",
+        "kind": "client",
+        "title": "A client project",
+        "summary": "What the client needed, in one sentence.",
+        "status": "building",
+        "role": "What you did",
+        "client": "Their company",
+        "outcome": "",
+        "stack": [],
+        "url": "",
+        "repo": "",
+        "cover": "",
+        "cover_alt": "",
+        "started_on": null,
+        "shipped_on": null,
+        "featured": true
+      },
+      {
+        "slug": "your-product",
+        "kind": "product",
+        "title": "Your product",
+        "summary": "One sentence about what it does and who it is for.",
+        "status": "idea",
+        "role": "",
+        "client": "",
+        "outcome": "",
+        "stack": [
+          "What",
+          "you",
+          "used"
+        ],
+        "url": "",
+        "repo": "",
+        "cover": "",
+        "cover_alt": "",
+        "started_on": null,
+        "shipped_on": null,
+        "featured": true
+      }
+    ],
+    "posts": [],
+    "years": [
+      2027,
+      2026
+    ]
+  },
+  "work": [
+    {
+      "slug": "this-website",
+      "kind": "project",
+      "title": "This website",
+      "summary": "My portfolio, and a public count of everything I ship in 2027.",
+      "status": "building",
+      "role": "",
+      "client": "",
+      "outcome": "",
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "Postgres"
+      ],
+      "url": "",
+      "repo": "https://github.com/sandeepgogarla/portfolio",
+      "cover": "",
+      "cover_alt": "",
+      "started_on": "2026-12-30",
+      "shipped_on": null,
+      "featured": true,
+      "body": "I wanted one place that shows what I make, and shows whether I keep making things. Most portfolios are a\nlist of finished work. This one also shows the year while it is happening.\n\n## What it does\n\nThe line at the top of every page is the year, one tick for each day. A tick grows when I ship something,\npublish a post or write a line in the log. [The year page](/2027) has the details: goals, numbers and what\nhappened when.\n\nEverything on the site is either a text file or a row in a database, and I can change both without\ntouching the code.\n\n## How it is built\n\nThe pages are made with Next.js. Behind them is a small API in Python, written with FastAPI, and a\nPostgres database. If the database is ever down, the site keeps showing the last version it had.\n\n[How this site works](/writing/how-this-site-works) goes into the details."
+    },
+    {
+      "slug": "your-client",
+      "kind": "client",
+      "title": "A client project",
+      "summary": "What the client needed, in one sentence.",
+      "status": "building",
+      "role": "What you did",
+      "client": "Their company",
+      "outcome": "",
+      "stack": [],
+      "url": "",
+      "repo": "",
+      "cover": "",
+      "cover_alt": "",
+      "started_on": null,
+      "shipped_on": null,
+      "featured": true,
+      "body": "This is a sample. Client work is what gets you more client work, so start here: open\n`content/work/your-client.md` and replace this text with a project you are allowed to talk about.\n\n## What they needed\n\nOne paragraph, in the words they used.\n\n## What I did\n\nWhat you made, how long it took, and the one decision you are proud of.\n\n## What changed for them\n\nPut the most important sentence of this section in `outcome` too. It is shown first on this page."
+    },
+    {
+      "slug": "your-product",
+      "kind": "product",
+      "title": "Your product",
+      "summary": "One sentence about what it does and who it is for.",
+      "status": "idea",
+      "role": "",
+      "client": "",
+      "outcome": "",
+      "stack": [
+        "What",
+        "you",
+        "used"
+      ],
+      "url": "",
+      "repo": "",
+      "cover": "",
+      "cover_alt": "",
+      "started_on": null,
+      "shipped_on": null,
+      "featured": true,
+      "body": "This is a sample. Open `content/work/your-product.md`, give the file the name you want in the address, and\nwrite about something you made.\n\n## The problem\n\nWho has it, and what do they do about it today?\n\n## What I built\n\nWhat does it do? What did you leave out on purpose? A picture says a lot here:\n\n```md\n![What the picture shows](/covers/my-product.png)\n```\n\n## What happened\n\nWhat changed for the people who use it? Use numbers if you have them, and only if you can show them."
+    }
+  ],
+  "posts": [],
+  "years": [
+    {
+      "year": 2027,
+      "counts": {
+        "products": 0,
+        "projects": 0,
+        "clients": 0,
+        "writing": 0
+      },
+      "goals": [
+        {
+          "title": "Ship products",
+          "target": 3.0,
+          "progress": 0.0,
+          "prefix": "",
+          "suffix": ""
+        },
+        {
+          "title": "Finish client projects",
+          "target": 6.0,
+          "progress": 0.0,
+          "prefix": "",
+          "suffix": ""
+        },
+        {
+          "title": "Build side projects",
+          "target": 4.0,
+          "progress": 0.0,
+          "prefix": "",
+          "suffix": ""
+        },
+        {
+          "title": "Publish posts",
+          "target": 24.0,
+          "progress": 0.0,
+          "prefix": "",
+          "suffix": ""
+        },
+        {
+          "title": "Reach followers",
+          "target": 1000.0,
+          "progress": 0.0,
+          "prefix": "",
+          "suffix": ""
+        }
+      ],
+      "metrics": [
+        {
+          "slug": "followers",
+          "label": "Followers",
+          "prefix": "",
+          "suffix": "",
+          "points": []
+        },
+        {
+          "slug": "newsletter",
+          "label": "Newsletter readers",
+          "prefix": "",
+          "suffix": "",
+          "points": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "year": 2026,
+      "counts": {
+        "products": 0,
+        "projects": 0,
+        "clients": 0,
+        "writing": 0
+      },
+      "goals": [],
+      "metrics": [
+        {
+          "slug": "followers",
+          "label": "Followers",
+          "prefix": "",
+          "suffix": "",
+          "points": []
+        },
+        {
+          "slug": "newsletter",
+          "label": "Newsletter readers",
+          "prefix": "",
+          "suffix": "",
+          "points": []
+        }
+      ],
+      "events": [
+        {
+          "day": "2026-12-30",
+          "kind": "log",
+          "title": "Started building this site",
+          "href": "/work/this-website"
+        }
+      ]
+    }
+  ]
+}

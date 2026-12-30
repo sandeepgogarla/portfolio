@@ -1,0 +1,57 @@
+# This file is about you. Change the text after each colon, save, then run: npm run content
+# Leave a setting empty if you do not need it. Every setting is explained in content/README.md
+
+# Set this to false once everything in content/ is yours. While it is true, the site says that it
+# shows sample content and asks search engines to stay away.
+is_sample: true
+
+name: Sandeep Gogarla
+handle: sandeepgogarla
+role: Freelance web developer
+location:                 # Lisbon, Portugal
+timezone: UTC             # Europe/Lisbon, Asia/Kolkata, ... decides when a new day starts on your site
+pronunciation:            # How to say your name, spelled the way it sounds
+pronunciation_audio:      # /name.mp3, a recording you put in web/public
+photo:                    # /me.jpg, a picture you put in web/public
+resume:                   # /resume.pdf, a file you put in web/public
+
+# One or two short paragraphs. Keep an empty line between them.
+intro: |
+  I build websites and the software behind them, and I take on freelance work.
+
+  In 2027 I am counting everything I ship in public, so you can see how I work before you hire me.
+
+email: you@example.com
+availability: open        # open, limited or closed
+availability_note: Taking on freelance projects for 2027
+
+# The year your site counts. Change it every January; the old year stays online.
+focus_year: 2027
+
+# Shown at the bottom of every page, in this order.
+links:
+  - label: GitHub
+    url: https://github.com/sandeepgogarla
+  # - label: LinkedIn
+  #   url: https://www.linkedin.com/in/your-name
+  # - label: X
+  #   url: https://x.com/your-handle
+
+# What people can hire you for. Shown on the "Hire me" page.
+services:
+  - title: Websites
+    description: A fast site for your business that you can edit yourself, from the first sketch to launch day.
+    price:                # From $900
+  - title: Web apps
+    description: The whole product, from the screens people use to the API, database and sign-in behind them.
+    price:
+  - title: Fixing what you have
+    description: Bugs, slow pages and half-finished features in something you already run.
+    price:
+
+# Only add words a client really wrote to you. The section stays hidden while this is empty.
+testimonials:
+  # - quote: What they said, word for word.
+  #   author: Their name
+  #   role: Founder, Their Company
+  #   url: https://their-company.com

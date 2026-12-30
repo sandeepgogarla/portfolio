@@ -1,0 +1,17 @@
+# Numbers you follow over time. Each one gets a chart on the year page once it has two or more points.
+#
+# Add a line under points whenever you check the number:
+#   points:
+#     2027-01-01: 120
+#     2027-01-08: 134
+#
+# This file is part of your repository. If that is public, keep private numbers such as revenue out of
+# here and add them in the admin instead.
+
+- slug: followers
+  label: Followers
+  points:
+
+- slug: newsletter
+  label: Newsletter readers
+  points:

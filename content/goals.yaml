@@ -1,0 +1,36 @@
+# What you want from the year. The order here is the order on the site.
+#
+# tracks decides who does the counting:
+#   products, projects, clients   work of that kind with a shipped_on date in that year
+#   shipped                       all of those together
+#   writing                       posts published in that year
+#   metric                        the latest number from growth.yaml, named in metric
+#   manual                        you, by changing progress
+#
+# These targets are a starting point. Change them to yours.
+
+- year: 2027
+  title: Ship products
+  target: 3
+  tracks: products
+
+- year: 2027
+  title: Finish client projects
+  target: 6
+  tracks: clients
+
+- year: 2027
+  title: Build side projects
+  target: 4
+  tracks: projects
+
+- year: 2027
+  title: Publish posts
+  target: 24
+  tracks: writing
+
+- year: 2027
+  title: Reach followers
+  target: 1000
+  tracks: metric
+  metric: followers
