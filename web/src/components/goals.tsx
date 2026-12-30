@@ -3,11 +3,11 @@ import type { YearReport } from "@/lib/content";
 
 type Goal = YearReport["goals"][number];
 
-/** Up to this many things, each one gets its own tick. */
+/** Up to this many things, each one gets its own square. */
 const COUNTABLE = 50;
 
 /**
- * What the year is for. Something you can count, like products or posts, is a tally: one tick for
+ * What the year is for. Something you can count, like products or posts, is a tally: one square for
  * each, filled in as they happen. A larger number, like followers, is a meter.
  */
 export function Goals({ goals, pace = false }: { goals: Goal[]; pace?: boolean }) {
@@ -37,7 +37,7 @@ function Progress({ goal: { progress, target }, pace }: { goal: Goal; pace: bool
     <span
       aria-hidden="true"
       className="relative block"
-      style={{ width: isTally ? `min(100%, ${target * 0.5}rem)` : "100%" }}
+      style={{ width: isTally ? `min(100%, ${target * 0.75}rem)` : "100%" }}
     >
       {isTally ? <Tally filled={Math.floor(progress)} total={target} /> : <Meter share={progress / target} />}
       {pace && (
@@ -51,27 +51,22 @@ function Progress({ goal: { progress, target }, pace }: { goal: Goal; pace: bool
 }
 
 function Tally({ filled, total }: { filled: number; total: number }) {
-  const ticks = (from: number, to: number) =>
-    Array.from({ length: Math.max(to - from, 0) }, (_, index) => `M${from + index + 0.5} 0V1`).join("");
-  const done = Math.min(filled, total);
   return (
-    // Starts a little to the right, so the first tick lines up with the text above it.
-    <svg viewBox={`0.375 0 ${total} 1`} preserveAspectRatio="none" className="block h-4 w-full" strokeWidth="2">
-      <path d={ticks(done, total)} vectorEffect="non-scaling-stroke" className="stroke-faint" />
-      <path d={ticks(0, done)} vectorEffect="non-scaling-stroke" className="stroke-accent" />
+    <svg viewBox={`0 0 ${total} 0.78`} className="block w-full">
+      {Array.from({ length: total }, (_, index) => (
+        <rect key={index} className="day" x={index} data-amount={index < filled ? 2 : undefined} />
+      ))}
     </svg>
   );
 }
 
 function Meter({ share }: { share: number }) {
   return (
-    <span className="flex h-4 items-center">
-      <span className="block h-1 w-full bg-faint">
-        <span
-          className="block h-full bg-accent"
-          style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }}
-        />
-      </span>
+    <span className="block h-2 overflow-hidden rounded-full bg-(--empty)">
+      <span
+        className="block h-full rounded-full bg-(--day-2)"
+        style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }}
+      />
     </span>
   );
 }

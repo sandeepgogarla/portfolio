@@ -1,5 +1,5 @@
 {
-  "shape": "bf9c2ff34c30",
+  "shape": "103e86cbdb7b",
   "site": {
     "profile": {
       "is_sample": true,
@@ -10,13 +10,20 @@
       "role": "Freelance web developer",
       "location": "",
       "timezone": "UTC",
-      "intro": "I build websites and the software behind them, and I take on freelance work.\n\nIn 2027 I am counting everything I ship in public, so you can see how I work before you hire me.",
+      "headline": "I build *websites* and *web apps*.",
+      "intro": "I make websites and the software behind them, and I take on freelance work. In [2027](/2027) I am\ncounting everything I ship, so you can see how I work before you hire me.",
+      "story": [
+        "Building [this website](/work/this-website) with Next.js, Python and Postgres.",
+        "Writing down [how it works](/writing/how-this-site-works).",
+        "Taking on [freelance projects](/hire), from the first sketch to launch day."
+      ],
       "email": "you@example.com",
       "photo": "",
       "resume": "",
       "availability": "open",
       "availability_note": "Taking on freelance projects for 2027",
-      "focus_year": 2027
+      "focus_year": 2027,
+      "accent": "blue"
     },
     "links": [
       {
@@ -59,6 +66,7 @@
         ],
         "url": "",
         "repo": "https://github.com/sandeepgogarla/portfolio",
+        "logo": "",
         "cover": "",
         "cover_alt": "",
         "started_on": "2026-12-30",
@@ -77,6 +85,7 @@
         "stack": [],
         "url": "",
         "repo": "",
+        "logo": "",
         "cover": "",
         "cover_alt": "",
         "started_on": null,
@@ -99,6 +108,7 @@
         ],
         "url": "",
         "repo": "",
+        "logo": "",
         "cover": "",
         "cover_alt": "",
         "started_on": null,
@@ -110,7 +120,7 @@
       {
         "slug": "how-this-site-works",
         "title": "How this site works",
-        "summary": "The year as a ruler, text files that fill a database, and pages that stay up when the server does not.",
+        "summary": "The year as a grid, text files that fill a database, and pages that stay up when the server does not.",
         "published_on": "2026-12-30",
         "tags": [
           "nextjs",
@@ -144,12 +154,13 @@
       ],
       "url": "",
       "repo": "https://github.com/sandeepgogarla/portfolio",
+      "logo": "",
       "cover": "",
       "cover_alt": "",
       "started_on": "2026-12-30",
       "shipped_on": null,
       "featured": true,
-      "body": "I wanted one place that shows what I make, and shows whether I keep making things. Most portfolios are a\nlist of finished work. This one also shows the year while it is happening.\n\n## What it does\n\nThe line at the top of every page is the year, one tick for each day. A tick grows when I ship something,\npublish a post or write a line in the log. [The year page](/2027) has the details: goals, numbers and what\nhappened when.\n\nEverything on the site is either a text file or a row in a database, and I can change both without\ntouching the code.\n\n## How it is built\n\nThe pages are made with Next.js. Behind them is a small API in Python, written with FastAPI, and a\nPostgres database. If the database is ever down, the site keeps showing the last version it had.\n\n[How this site works](/writing/how-this-site-works) goes into the details."
+      "body": "I wanted one place that shows what I make, and shows whether I keep making things. Most portfolios are a\nlist of finished work. This one also shows the year while it is happening.\n\n## What it does\n\nThe home page shows the year as a grid, with one square for each day. A square gets colour when I ship\nsomething, publish a post or write a line in the log. [The year page](/2027) has the details: goals, numbers\nand what happened when.\n\nEverything on the site is either a text file or a row in a database, and I can change both without\ntouching the code.\n\n## How it is built\n\nThe pages are made with Next.js. Behind them is a small API in Python, written with FastAPI, and a\nPostgres database. If the database is ever down, the site keeps showing the last version it had.\n\n[How this site works](/writing/how-this-site-works) goes into the details."
     },
     {
       "slug": "your-client",
@@ -163,6 +174,7 @@
       "stack": [],
       "url": "",
       "repo": "",
+      "logo": "",
       "cover": "",
       "cover_alt": "",
       "started_on": null,
@@ -186,6 +198,7 @@
       ],
       "url": "",
       "repo": "",
+      "logo": "",
       "cover": "",
       "cover_alt": "",
       "started_on": null,
@@ -198,7 +211,7 @@
     {
       "slug": "how-this-site-works",
       "title": "How this site works",
-      "summary": "The year as a ruler, text files that fill a database, and pages that stay up when the server does not.",
+      "summary": "The year as a grid, text files that fill a database, and pages that stay up when the server does not.",
       "published_on": "2026-12-30",
       "tags": [
         "nextjs",
@@ -208,7 +221,7 @@
       "cover": "",
       "cover_alt": "",
       "view_count": 0,
-      "body": "This site does one unusual thing: it counts a year in public. The rest of it is meant to stay out of your way.\nHere is how both halves work.\n\n## The line at the top\n\nThe ruler at the top of every page is the year, with one tick for each day. The days that have passed are in\ncolour, and the rest are grey. A tick is longer when something happened that day: a launch, a post or a line\nin the log.\n\nThe colour means something too. It goes once around the colour wheel in a year, so every day has its own, and\nthe whole site takes the colour of today. That is two lines of arithmetic:\n\n```ts\nconst done = (day - 1) / daysInYear;\nconst hue = (610 - 360 * done) % 360;\n```\n\nColours that change every day could make text hard to read on some Tuesday in March, and nobody would know\nuntil then. So a test tries every colour of the year, in light and in dark. The first time it ran, it found a\ngrey that was slightly too light.\n\n## Two ways to change it\n\nEverything the site says is in a folder of text files:\n\n```text\ncontent/\n  profile.yaml  who this is about\n  work/         a file for each project\n  writing/      a file for each post\n  goals.yaml    what I want to reach\n  growth.yaml   numbers over time\n  log.yaml      what happened when\n```\n\nOne command checks these files and puts them on the site. Away from the computer, there is a page to sign in\nand write in the browser instead. Both end up in the same database. If the same thing was changed in both\nplaces, the command stops and asks which version to keep.\n\n## What happens when you open a page\n\n| What you see | Where it comes from |\n| --- | --- |\n| The page itself | A finished file, made again when something on it changes |\n| Today on the ruler | Your browser, because only it knows what day it is where you are |\n| The views of a post | The database, a moment after the page has opened |\n\nReading a page does not wait for the database, so it opens quickly, and a busy day costs nothing extra. If the\ndatabase is down, the last good version of every page stays up until it is back.\n\n## What it knows about you\n\nNot much. There is no tracking script, and reading sets no cookies. To count you only once a day, the server\nkeeps a scrambled version of your address[^1] and deletes it a few days later. If you pick light or dark, that\nchoice stays in your browser.\n\n## What it is made of\n\nThe pages are made with [Next.js](https://nextjs.org). Behind them is an API in Python, written with\n[FastAPI](https://fastapi.tiangolo.com), and a [Postgres](https://www.postgresql.org) database. The API answers\nonly to the site, not to the internet.\n\nThe idea of a small and quiet personal site comes from [dhravya.dev](https://dhravya.dev). The code of this one\nis [on GitHub](https://github.com/sandeepgogarla/portfolio).\n\n[^1]: It is mixed with a secret key before it is stored. Without that key, even trying every address there is\n    does not tell you who was here."
+      "body": "This site does one unusual thing: it counts a year in public. The rest of it is meant to stay out of your way.\nHere is how both halves work.\n\n## The year as a grid\n\nThe grid on the home page has one square for each day of the year and one column for each week. A square gets\ncolour when something happened that day: a launch, a post or a line in the log. The ring is today, and the\npaler squares are the days to come.\n\nThe pages are made long before anybody reads them, so they cannot know what day it is. A short script inside\nthe page finds out and tells the grid where to stop:\n\n```js\nconst index = emptySquares + dayOfYear - 1;\ngrid.style.setProperty(\"--week\", Math.floor(index / 7));\ngrid.style.setProperty(\"--weekday\", index % 7);\n```\n\nIt runs before the browser draws anything, so nobody sees the wrong day first. The same sums are done once\nmore after the page has loaded, for people who leave it open overnight, and a test checks that both agree on\nevery day of four years.\n\n## One colour\n\nThe colour of the links, the buttons and the squares is one word in a text file. There are seven to choose\nfrom. A test measures the contrast of every text with each of them, in light and in dark, so whichever I pick,\nthe site stays easy to read.\n\n## Two ways to change it\n\nEverything the site says is in a folder of text files:\n\n```text\ncontent/\n  profile.yaml  who this is about\n  work/         a file for each project\n  writing/      a file for each post\n  goals.yaml    what I want to reach\n  growth.yaml   numbers over time\n  log.yaml      what happened when\n```\n\nOne command checks these files and puts them on the site. Away from the computer, there is a page to sign in\nand write in the browser instead. Both end up in the same database. If the same thing was changed in both\nplaces, the command stops and asks which version to keep.\n\n## What happens when you open a page\n\n| What you see | Where it comes from |\n| --- | --- |\n| The page itself | A finished file, made again when something on it changes |\n| Today in the grid | Your browser, because only it knows what day it is where you are |\n| The views of a post | The database, a moment after the page has opened |\n\nReading a page does not wait for the database, so it opens quickly, and a busy day costs nothing extra. If the\ndatabase is down, the last good version of every page stays up until it is back.\n\n## What it knows about you\n\nNot much. There is no tracking script, and reading sets no cookies. To count you only once a day, the server\nkeeps a scrambled version of your address[^1] and deletes it a few days later. If you pick light or dark, that\nchoice stays in your browser.\n\n## What it is made of\n\nThe pages are made with [Next.js](https://nextjs.org). Behind them is an API in Python, written with\n[FastAPI](https://fastapi.tiangolo.com), and a [Postgres](https://www.postgresql.org) database. The API answers\nonly to the site, not to the internet.\n\nThe idea of a small and quiet personal site comes from [dhravya.dev](https://dhravya.dev). The code of this one\nis [on GitHub](https://github.com/sandeepgogarla/portfolio).\n\n[^1]: It is mixed with a secret key before it is stored. Without that key, even trying every address there is\n    does not tell you who was here."
     }
   ],
   "years": [

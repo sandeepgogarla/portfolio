@@ -117,6 +117,15 @@ def test_all_problems_are_reported_at_once_and_say_what_to_do(folder: Path) -> N
     )
 
 
+def test_a_story_that_yaml_reads_differently_says_what_to_do(folder: Path) -> None:
+    change(folder / "profile.yaml", "- Grew up in London.", "- Early days: London")
+    [problem] = problems(folder)
+    assert problem.startswith("content/profile.yaml | story › 1 | This should be text. If it")
+    change(folder / "profile.yaml", "- Early days: London", "- [London](https://example.com) came first")
+    [problem] = problems(folder)
+    assert "starts with a symbol such as * or [, put quotes around it" in problem
+
+
 def test_a_live_project_needs_its_date(folder: Path) -> None:
     change(folder / "work" / "engine.md", "status: building", "status: live")
     [problem] = problems(folder)
@@ -128,11 +137,16 @@ def test_missing_pictures_are_found(folder: Path) -> None:
     change(
         folder / "work" / "loom.md", "status: idea", "status: idea\ncover: /covers/a.png\ncover_alt: The app"
     )
+    change(folder / "work" / "mill.md", "status:", "logo: /mill.svg\nstatus:")
     (folder.parent / "public").mkdir()
+    (folder.parent / "public" / "mill.svg").mkdir()  # a folder is not a picture
     assert problems(folder) == [
         "content/profile.yaml | photo | There is no file at web/public/me.jpg",
+        "content/work/mill.md | logo | There is no file at web/public/mill.svg",
         "content/work/loom.md | cover | There is no file at web/public/covers/a.png",
     ]
+    (folder.parent / "public" / "mill.svg").rmdir()
+    (folder.parent / "public" / "mill.svg").touch()
     (folder.parent / "public" / "me.jpg").touch()
     (folder.parent / "public" / "covers").mkdir()
     (folder.parent / "public" / "covers" / "a.png").touch()
@@ -154,6 +168,7 @@ def test_a_setting_or_item_written_twice_is_refused(folder: Path) -> None:
     [
         ("title: Shop: the sequel", "line 2 | This is not valid YAML."),
         ("title: {{name}}", "line 2 | This is not valid YAML."),
+        ("title: *Shop*", "line 2 | This is not valid YAML."),
         ("- title", " | This should be settings, one per line"),
     ],
 )
@@ -202,7 +217,15 @@ def test_whatever_you_write_in_the_admin_survives_the_trip_through_files(tmp_pat
     text = text.strip()
     line = " ".join(text.split())
     content = Content(
-        profile=Profile(name=line, role=line, intro=text, email="a@example.com", focus_year=2027),
+        profile=Profile(
+            name=line,
+            role=line,
+            headline=line[:120].strip(),
+            intro=text,
+            story=[line, f"{line} again"],
+            email="a@example.com",
+            focus_year=2027,
+        ),
         links=[Link(label=line, url="https://example.com/#a:b")],
         services=[Service(title=line, description=text)],
         testimonials=[Testimonial(quote=text, author=line)],
@@ -240,6 +263,12 @@ intro: |
   I build things.
 
   And I count them.
+story:
+  # Oldest first
+  - Grew up in London.
+  # The one everybody asks about
+  - "Built: a loom."      # quoted, because of the colon
+  - Learned to weave.
 email:   you@example.com
 focus_year: 2027
 links:
@@ -268,6 +297,7 @@ testimonials:
     content.profile.role = "Engineer"
     content.profile.location = "London, on the Thames"
     content.profile.intro = "One line."
+    content.profile.story = ["Learned to weave.", "Grew up in London.", "Built: two looms.", "[Moved](/2027)"]
     content.profile.handle = "ada"
     content.links = [Link(label="Mail", url="mailto:ada@ada.dev"), content.links[1], content.links[0]]
     content.links[1].url = "https://blog.ada.dev"
@@ -285,13 +315,20 @@ handle: ada
 role: Engineer        # quoted, for some reason
 location: London, on the Thames  # Lisbon, Portugal
 intro: One line.
+story:
+  # Oldest first
+  - Learned to weave.
+  - Grew up in London.
+  # The one everybody asks about
+  - 'Built: two looms.'   # quoted, because of the colon
+  - '[Moved](/2027)'
 email:   you@example.com
 focus_year: 2027
 links:
   # The important one
   - label: Mail
     url: mailto:ada@ada.dev
-  - label: Blog
+  - label: Blog                           # soon
     url: https://blog.ada.dev
   - label: GitHub
     url: https://github.com/ada
@@ -338,6 +375,10 @@ def test_any_edit_in_the_admin_fits_into_the_files_you_have(
         if dice.random() < 0.5:
             setattr(content.profile, name, words())
     content.profile.intro = dice.choice(AWKWARD).strip()
+    content.profile.headline = dice.choice(["", "I build *looms*.", words()])
+    content.profile.story = [line for line in [*content.profile.story, words()] if dice.random() < 0.8]
+    dice.shuffle(content.profile.story)
+    content.profile.accent = dice.choice(["blue", "green"])
     content.profile.is_sample = dice.random() < 0.5
     content.links = shuffled(content.links, Link(label="Mail", url="mailto:a@b.co"))
     content.services = shuffled(
@@ -361,6 +402,7 @@ def test_any_edit_in_the_admin_fits_into_the_files_you_have(
     for page in [*content.work, *content.posts]:
         page.title, page.body = words(), dice.choice([page.body, f"New\n\n---\n\n{words()}"])
     content.work[0].stack = dice.choice([[], ["Python"], ["A, B", "C: D", "# E"]])
+    content.work[0].logo = dice.choice(["", "/engine.svg"])
 
     # Writing a file anew is the way out when a change does not fit. It should not be needed here.
     monkeypatch.setattr(content_files, "_new_text", None)

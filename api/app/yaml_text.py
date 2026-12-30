@@ -5,6 +5,7 @@ import re
 from collections.abc import Hashable
 from dataclasses import dataclass
 from decimal import Decimal
+from difflib import SequenceMatcher
 from textwrap import indent
 from typing import Any, TypeGuard
 
@@ -19,6 +20,10 @@ class Default:
     """A value that goes without saying. It is only written down where the setting is listed already."""
 
     value: Any
+
+
+class Lines(list[str]):
+    """Sentences. Each one gets a line of its own, where a list of words fits on one: [this, that]."""
 
 
 # ─── Reading ─────────────────────────────────────────────────────────────────────
@@ -91,7 +96,7 @@ def _number(dumper: _Dumper, value: Decimal) -> yaml.Node:
 def _sequence(dumper: _Dumper, value: list[Any]) -> yaml.Node:
     if not value:
         return _nothing(dumper)
-    on_one_line = all(isinstance(item, str) for item in value)
+    on_one_line = not isinstance(value, Lines) and all(isinstance(item, str) for item in value)
     return dumper.represent_sequence("tag:yaml.org,2002:seq", value, flow_style=on_one_line)
 
 
@@ -105,6 +110,7 @@ def _settings(dumper: _Dumper, value: Settings) -> yaml.Node:
 _Dumper.add_representer(str, _string)
 _Dumper.add_representer(Decimal, _number)
 _Dumper.add_representer(list, _sequence)
+_Dumper.add_representer(Lines, _sequence)
 _Dumper.add_representer(dict, _settings)
 _Dumper.add_representer(Default, lambda dumper, default: dumper.represent_data(default.value))
 _Dumper.add_representer(type(None), lambda dumper, _: _nothing(dumper))
@@ -172,40 +178,39 @@ def _change_settings(text: str, node: yaml.MappingNode, old: Settings, new: Sett
         if isinstance(value, list) and _has_items(value_node):
             edits.append(_change_items(text, value_node, old[name], value))
         else:
-            line, _, more = _dump({name: _said(value)}).partition("\n")
-            line += _comment(text, value_node, len(margin) + len(line)) + "\n"
-            edits.append((name_node.start_mark.index, below, line + indent(more, margin)))
+            anew = _like(text, value_node, indent(_dump({name: _said(value)}), margin))
+            edits.append((name_node.start_mark.index, below, anew.removeprefix(margin)))
     return edits
 
 
-def _change_items(text: str, node: yaml.SequenceNode, old: list[Settings], new: list[Settings]) -> Edit:
+def _change_items(text: str, node: yaml.SequenceNode, old: list[Any], new: list[Any]) -> Edit:
     """Each item takes its text along, and the comments above it, wherever it ends up in the list."""
     starts = [_line(text, text.rindex("-", 0, item.start_mark.index)) for item in node.value]
     ends = [_next_line(text, _end(text, item)) for item in node.value]
     between = [text[end:start] for end, start in zip(ends, starts[1:], strict=False)]
     margin = text[starts[0] :].partition("-")[0]
-    apart = between[0].startswith("\n") if between else not margin
+    apart = between[0].startswith("\n") if between else not margin and isinstance(old[0], dict)
 
     items: list[str] = []
     for item, origin in zip(new, _origins(old, new), strict=True):
+        anew = indent(_dump(Lines([item])), margin)
         if origin is None:
-            items.append(indent(_dump([item]), margin))
+            items.append(anew)
             continue
         its_text = text[starts[origin] : ends[origin]]
         if item != old[origin]:
             its_node = _parse(its_text).value[0]
-            its_text = (
-                indent(_dump([item]), margin)
-                if its_node.flow_style  # {all: on, one: line}
-                else _apply(its_text, _change_settings(its_text, its_node, old[origin], item))
-            )
+            if isinstance(its_node, yaml.MappingNode) and not its_node.flow_style:
+                its_text = _apply(its_text, _change_settings(its_text, its_node, old[origin], item))
+            else:  # one sentence, or {all: on, one: line}
+                its_text = _like(its_text, its_node, anew)
         # What stands above the first item belongs to the whole list, and stays where it is.
         above = re.sub(r"\A\s*\n", "", between[origin - 1]) if origin else ""
         items.append(above + its_text)
     return starts[0], ends[-1], ("\n" if apart else "").join(items)
 
 
-def _origins(old: list[Settings], new: list[Settings]) -> list[int | None]:
+def _origins(old: list[Any], new: list[Any]) -> list[int | None]:
     """Which old item each new one was: first the ones that are the same, then the most similar ones."""
     left = list(range(len(old)))
     origins: list[int | None] = []
@@ -223,7 +228,9 @@ def _origins(old: list[Settings], new: list[Settings]) -> list[int | None]:
     return origins
 
 
-def _likeness(one: Settings, other: Settings) -> float:
+def _likeness(one: Any, other: Any) -> float:
+    if isinstance(one, str):
+        return SequenceMatcher(None, one, other).ratio()
     said = [n for n in one if not (isinstance(one[n], Default) and isinstance(other[n], Default))]
     return sum(one[name] == other[name] for name in said) / len(said)
 
@@ -233,12 +240,8 @@ def _said(value: Any) -> Any:
 
 
 def _has_items(node: yaml.Node | None) -> TypeGuard[yaml.SequenceNode]:
-    """Whether this is a list of settings with a dash before each item."""
-    return (
-        isinstance(node, yaml.SequenceNode)
-        and not node.flow_style
-        and all(isinstance(item, yaml.MappingNode) for item in node.value)
-    )
+    """Whether this is a list with a dash before each item."""
+    return isinstance(node, yaml.SequenceNode) and not node.flow_style and len(node.value) > 0
 
 
 def _end(text: str, node: yaml.Node) -> int:
@@ -250,14 +253,15 @@ def _end(text: str, node: yaml.Node) -> int:
     return start + len(text[start:end].rstrip())
 
 
-def _comment(text: str, node: yaml.Node, width: int) -> str:
-    """The comment behind a value, in the same column as before if the new value leaves room."""
+def _like(text: str, node: yaml.Node, anew: str) -> str:
+    """`anew`, with the comment that is behind the old value. It stays in its column if there is room."""
     end = _end(text, node)
     comment = text[end : _next_line(text, end) - 1].strip()
     if not comment or (isinstance(node, yaml.CollectionNode) and not node.flow_style):
-        return ""
+        return anew
     column = text.index("#", end) - _line(text, end)
-    return " " * max(column - width, 2) + comment
+    line, _, more = anew.partition("\n")
+    return f"{line}{' ' * max(column - len(line), 2)}{comment}\n{more}"
 
 
 def _line(text: str, position: int) -> int:

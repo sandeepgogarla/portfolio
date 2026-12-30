@@ -35,7 +35,11 @@ const nextConfig: NextConfig = {
   },
   // Year pages live at /2027. Only years match, so other addresses cannot create pages.
   rewrites: async () => [{ source: "/:year(20\\d{2})", destination: "/year/:year" }],
-  redirects: async () => [{ source: "/year/:year", destination: "/:year", permanent: true }],
+  redirects: async () => [
+    { source: "/year/:year", destination: "/:year", permanent: true },
+    // Some programs ask for this address without looking at the page first.
+    { source: "/favicon.ico", destination: "/icon", permanent: false },
+  ],
   headers: async () => [
     {
       source: "/:path*",

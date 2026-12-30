@@ -1,23 +1,39 @@
 @import "tailwindcss";
 
 /*
- * Every colour on the site comes from one number: the hue of today. It goes once around the colour
- * wheel in a year (see lib/year.ts), and a script sets it before the first paint. Lightness and
- * chroma never move, so text stays readable on all 365 days. lib/colors.test.ts checks that.
+ * The colours. --hue and --chroma are the accent you chose in profile.yaml (lib/accents.ts), and the
+ * layout puts them on <html>. How light or dark a colour is never depends on that choice, so text stays
+ * readable with every accent. lib/color.test.ts checks them all, in light and in dark.
  */
 :root {
   color-scheme: light dark;
 
-  --hue: 250;
-  --elapsed: 0;
+  --hue: 262;
+  --chroma: 0.22;
 
-  --paper: light-dark(oklch(1 0 0), oklch(0.17 0.012 var(--hue)));
-  --ink: light-dark(oklch(0.22 0.015 var(--hue)), oklch(0.95 0.005 var(--hue)));
-  --muted: light-dark(oklch(0.49 0.015 var(--hue)), oklch(0.71 0.012 var(--hue)));
-  --faint: light-dark(oklch(0.87 0.012 var(--hue)), oklch(0.35 0.014 var(--hue)));
-  --accent: light-dark(oklch(0.52 0.16 var(--hue)), oklch(0.8 0.13 var(--hue)));
-  --wash: light-dark(oklch(0.92 0.07 var(--hue)), oklch(0.32 0.08 var(--hue)));
-  --alarm: light-dark(oklch(0.5 0.19 27), oklch(0.76 0.14 27));
+  --paper: light-dark(oklch(0.988 0.003 107), oklch(0.18 0.004 262));
+  --panel: light-dark(oklch(1 0 0), oklch(0.215 0.005 262));
+  --ink: light-dark(oklch(0.21 0.012 264), oklch(0.95 0.004 262));
+  --muted: light-dark(oklch(0.53 0.02 264), oklch(0.72 0.012 264));
+  --faint: light-dark(oklch(0.935 0.003 107), oklch(0.29 0.006 262));
+  --accent: light-dark(oklch(0.52 var(--chroma) var(--hue)), oklch(0.76 min(var(--chroma), 0.12) var(--hue)));
+  --alarm: light-dark(oklch(0.52 0.19 27), oklch(0.76 0.14 27));
+
+  /* The words in colour at the top of the home page go from the accent to the colour next to it. */
+  --bright: light-dark(oklch(0.58 var(--chroma) var(--hue)), oklch(0.72 min(var(--chroma), 0.15) var(--hue)));
+  --bright-end: light-dark(
+    oklch(0.58 var(--chroma) calc(var(--hue) + 32)),
+    oklch(0.72 min(var(--chroma), 0.15) calc(var(--hue) + 32))
+  );
+
+  /* The squares of the year: nothing happened, or one, two, or more things did. */
+  --empty: light-dark(oklch(0.905 0.004 107), oklch(0.33 0.007 262));
+  --day-1: light-dark(oklch(0.64 var(--chroma) var(--hue)), oklch(0.56 min(var(--chroma), 0.12) var(--hue)));
+  --day-2: light-dark(oklch(0.5 var(--chroma) var(--hue)), oklch(0.7 min(var(--chroma), 0.12) var(--hue)));
+  --day-3: light-dark(
+    oklch(0.36 min(var(--chroma), 0.12) var(--hue)),
+    oklch(0.86 min(var(--chroma), 0.08) var(--hue))
+  );
 }
 
 :root[data-theme="light"] {
@@ -42,13 +58,14 @@
 @theme inline {
   --color-*: initial;
   --color-paper: var(--paper);
+  --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
-  --color-wash: var(--wash);
+  --color-tint: color-mix(in oklab, var(--accent) 9%, var(--panel));
   --color-alarm: var(--alarm);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -56,8 +73,8 @@
   html {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-    line-height: 1.6;
+    font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.625;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-size-adjust: none;
@@ -75,7 +92,7 @@
   }
 
   ::selection {
-    background: var(--wash);
+    background: color-mix(in oklab, var(--accent) 22%, var(--paper));
   }
 
   :focus-visible {
@@ -83,25 +100,82 @@
     outline-offset: 3px;
     border-radius: 2px;
   }
+
+  @media (max-width: 47.99rem) {
+    html {
+      /* Whatever gets the focus scrolls clear of the menu at the bottom of the screen. */
+      scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+  }
 }
 
 @layer components {
-  /* The one column everything lives in. */
+  /* The column everything is read in. */
   .column {
-    width: min(100% - 2rem, 36rem);
+    width: min(100% - 2.5rem, 36rem);
     margin-inline: auto;
   }
 
+  /* A page of the site and the footer below it. A page can set --column to be wider, and both are. */
+  .page {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, max-content);
+    justify-content: center;
+    padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+  }
+
+  .page > main > * {
+    width: var(--column, 36rem);
+    max-width: 100%;
+  }
+
+  /* The name of a part of a page. */
+  .label {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  /* A link inside a text. The line under it is drawn with short strokes, like with a pencil. */
   .link {
-    text-decoration: underline;
-    text-decoration-color: var(--faint);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 120ms;
+    --stroke: color-mix(in oklab, currentColor 62%, transparent);
+    padding-bottom: 0.2em;
+    background: 0 100% / 100% 0.21em no-repeat
+      repeating-linear-gradient(-62deg, var(--stroke) 0 0.8px, transparent 1.3px 2.9px, var(--stroke) 3.4px);
+    box-decoration-break: clone;
+    transition: color 120ms;
   }
 
   .link:hover {
-    text-decoration-color: var(--accent);
+    --stroke: currentColor;
+    color: var(--accent);
+  }
+
+  @media (forced-colors: active) {
+    .link {
+      text-decoration: underline;
+    }
+  }
+
+  /* A link that stands alone, so it needs no line under it until somebody points at it. */
+  .plain-link,
+  .row a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.26em;
+    transition:
+      color 120ms,
+      text-decoration-color 120ms;
+  }
+
+  .plain-link:hover,
+  .row:hover a:first-of-type {
+    color: var(--accent);
+    text-decoration-color: currentColor;
   }
 
   /* A list where each row is one link. The link's edge covers the row, so all of it can be clicked. */
@@ -109,23 +183,30 @@
     position: relative;
   }
 
-  .row a::after {
+  .row a:first-of-type::after {
     content: "";
     position: absolute;
-    inset: -0.5rem -0.75rem;
-    border-radius: 0.375rem;
+    inset: 0;
+    border-radius: 0.5rem;
   }
 
-  .row a {
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 120ms;
+  .card {
+    border: 1px solid var(--faint);
+    border-radius: 1rem;
+    background: var(--panel);
   }
 
-  .row:hover a {
-    text-decoration-color: var(--accent);
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--faint);
+    border-radius: 999px;
+    padding: 0.0625rem 0.5625rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
   }
 
   .button {
@@ -133,8 +214,8 @@
     align-items: center;
     justify-content: center;
     min-height: 2.5rem;
-    padding: 0.4375rem 1rem;
-    border-radius: 0.375rem;
+    padding: 0.4375rem 1.125rem;
+    border-radius: 999px;
     background: var(--ink);
     color: var(--paper);
     font-weight: 500;
@@ -156,9 +237,9 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid color-mix(in oklch, var(--muted) 70%, var(--paper));
-    border-radius: 0.375rem;
-    background: var(--paper);
+    border: 1px solid color-mix(in oklab, var(--muted) 70%, var(--paper));
+    border-radius: 0.625rem;
+    background: var(--panel);
     color: var(--ink);
   }
 
@@ -176,106 +257,238 @@
     field-sizing: content;
     resize: vertical;
   }
+
+  /* The words between stars in the headline. Their colours move once when the page opens, then rest. */
+  .bright {
+    background: linear-gradient(95deg, var(--bright), var(--bright-end), var(--bright)) 0 0 / 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: drift 4.5s ease-in-out;
+  }
+
+  @keyframes drift {
+    from {
+      background-position: 100% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bright {
+      background: none;
+      color: CanvasText;
+    }
+  }
 }
 
 /*
- * The year ruler. The top edge of the window is the year, with one tick for each day. Days that have
- * passed are drawn in their own colour, and a day on which something happened is longer.
+ * The menu: a bar at the bottom of a phone, where a thumb can reach it, and at the left of anything wider.
+ * The safe area is what the rounded corners and the camera of a phone leave free.
  */
 @layer components {
-  /* The colour of one particular day. Whatever uses this sets --day-hue. */
-  .day-color {
-    color: light-dark(oklch(0.6 0.15 var(--day-hue)), oklch(0.78 0.13 var(--day-hue)));
+  .shell {
+    min-height: 100dvh;
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 
-  .day-stop {
-    stop-color: light-dark(oklch(0.72 0.11 var(--day-hue)), oklch(0.62 0.1 var(--day-hue)));
+  .menu {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--faint);
+    background: color-mix(in oklab, var(--panel) 88%, transparent);
+    backdrop-filter: blur(14px);
   }
 
-  .ruler {
-    --at: var(--elapsed);
-    position: relative;
-    display: block;
+  .menu ul {
+    display: flex;
+    padding-inline: 0.25rem;
+  }
+
+  .menu li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .menu a {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
     height: 4rem;
-    overflow: clip;
-  }
-
-  .ruler svg {
-    position: absolute;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 1.75rem;
-  }
-
-  .ruler-past {
-    clip-path: inset(0 calc(100% - var(--elapsed) * 100%) 0 0);
-    animation: year-passes 1s cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
-  }
-
-  @keyframes year-passes {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-  }
-
-  .ruler-pointer {
-    position: absolute;
-    top: 0;
-    left: calc(var(--at) * 100%);
-    width: 2px;
-    height: 1.75rem;
-    margin-left: -2px;
-    background: var(--ink);
-  }
-
-  /* Hangs from the pointer. It is on its right in January, on its left in December. */
-  .ruler-caption {
-    position: absolute;
-    top: 1.875rem;
-    left: clamp(1rem, var(--at) * 100%, 100% - 1rem);
-    max-width: calc(100% - 2rem);
-    transform: translateX(calc(var(--at) * -100%));
-    overflow: hidden;
-    font-size: 0.8125rem;
-    line-height: 1.5rem;
-    text-overflow: ellipsis;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
     white-space: nowrap;
+    transition: color 120ms;
   }
 
-  /* A day is less than a pixel wide on a phone, so there is a tick for each week instead. */
-  .ruler-weeks {
-    display: none;
+  .menu a:is(:hover, [aria-current="page"]) {
+    color: var(--ink);
   }
 
-  @media (max-width: 47.99rem) {
-    .ruler-days {
-      display: none;
+  .menu a[aria-current="page"] svg {
+    color: var(--accent);
+  }
+
+  .menu a:focus-visible {
+    outline-offset: -4px;
+    border-radius: 0.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .shell {
+      display: grid;
+      grid-template-columns: calc(10rem + env(safe-area-inset-left)) minmax(0, 1fr);
+      padding-bottom: 0;
     }
 
-    .ruler-weeks {
-      display: inline;
+    .menu {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      border-top: 0;
+      border-right: 1px solid var(--faint);
+      background: var(--panel);
+      backdrop-filter: none;
+    }
+
+    .menu ul {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 1.625rem 0.75rem;
+      padding-left: calc(0.75rem + env(safe-area-inset-left));
+    }
+
+    .menu li {
+      flex: none;
+    }
+
+    .menu a {
+      flex-direction: row;
+      justify-content: space-between;
+      height: 2.625rem;
+      padding-inline: 0.75rem;
+      border-radius: 0.625rem;
+      font-size: 0.9375rem;
+      color: var(--ink);
+    }
+
+    .menu a:is(:hover, [aria-current="page"]) {
+      background: color-mix(in oklab, var(--faint) 60%, var(--panel));
+    }
+  }
+}
+
+/*
+ * The year as a grid: one square for each day and one column for each week. YearClock puts --week and
+ * --weekday on an element around it, which is where today is.
+ */
+@layer components {
+  .year {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .year-half {
+    position: relative;
+    width: calc(var(--weeks) / 27 * 100%);
+    padding-top: 1.125rem;
+  }
+
+  @media (min-width: 40rem) {
+    .year {
+      flex-direction: row;
+      gap: 0;
+    }
+
+    .year-half {
+      flex: var(--weeks) 1 0;
+      width: auto;
     }
   }
 
-  /* Light that falls from today's place on the ruler, in today's colour. */
-  .glow {
+  .year-half > span {
     position: absolute;
-    z-index: -1;
     top: 0;
-    left: 0;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .year-half svg {
+    display: block;
     width: 100%;
-    height: 24rem;
-    background: radial-gradient(
-      42rem 20rem at calc(var(--elapsed) * 100%) -6rem,
-      var(--wash),
-      transparent 100%
+  }
+
+  .day {
+    width: 0.78px;
+    height: 0.78px;
+    rx: 0.2px;
+    fill: var(--empty);
+  }
+
+  .day[data-amount="1"] {
+    fill: var(--day-1);
+  }
+
+  .day[data-amount="2"] {
+    fill: var(--day-2);
+  }
+
+  .day[data-amount="3"] {
+    fill: var(--day-3);
+  }
+
+  .today {
+    width: 0.65px;
+    height: 0.65px;
+    rx: 0.14px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.13px;
+  }
+
+  /* A veil over the days to come: the rest of this week, and the whole weeks after it. */
+  .year-half::after {
+    --left: calc((var(--week) - var(--from)) / var(--weeks) * 100%);
+    --right: calc((var(--week) - var(--from) + 1) / var(--weeks) * 100%);
+    --down: calc((var(--weekday) + 1) / 7 * 100%);
+    content: "";
+    position: absolute;
+    inset: 1.125rem 0 0;
+    background: var(--panel);
+    clip-path: polygon(
+      var(--left) 100%,
+      var(--left) var(--down),
+      var(--right) var(--down),
+      var(--right) 0,
+      max(100%, var(--right)) 0,
+      max(100%, var(--right)) 100%
     );
+    opacity: 0.6;
     pointer-events: none;
   }
 }
 
+@media print {
+  .shell {
+    display: block;
+  }
+
+  .menu,
+  .page > footer {
+    display: none;
+  }
+}
+
 @media (scripting: none) {
-  .needs-script {
+  .needs-script,
+  .year-half::after {
     display: none;
   }
 }
@@ -292,31 +505,32 @@
 /* Text written in Markdown. */
 @layer components {
   .prose > * + * {
-    margin-top: 1.125rem;
+    margin-top: 1.5em;
   }
 
   .prose :where(h2, h3, h4) {
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     line-height: 1.3;
+    scroll-margin-top: 2rem;
   }
 
   .prose h2 {
-    margin-top: 2.75rem;
-    font-size: 1.25rem;
+    margin-top: 2em;
+    font-size: 1.375em;
   }
 
   .prose h3 {
-    margin-top: 2rem;
-    font-size: 1.0625rem;
+    margin-top: 1.75em;
+    font-size: 1.125em;
   }
 
   .prose :where(h2, h3, h4) + * {
-    margin-top: 0.625rem;
+    margin-top: 0.75em;
   }
 
   .prose :where(ul, ol) {
-    padding-left: 1.375rem;
+    padding-left: 1.25rem;
   }
 
   .prose ul {
@@ -329,7 +543,7 @@
 
   .prose li + li,
   .prose li > :where(ul, ol) {
-    margin-top: 0.375rem;
+    margin-top: 0.5em;
   }
 
   .prose li::marker {
@@ -347,13 +561,13 @@
   }
 
   .prose blockquote {
-    padding-left: 1rem;
+    padding-left: 1.125rem;
     border-left: 2px solid var(--faint);
     color: var(--muted);
   }
 
   .prose blockquote > * + * {
-    margin-top: 0.75rem;
+    margin-top: 0.75em;
   }
 
   .prose strong {
@@ -367,20 +581,21 @@
 
   .prose code {
     font-family: var(--font-mono);
-    font-size: 0.875em;
+    font-size: 0.86em;
   }
 
   .prose :not(pre) > code {
     padding: 0.125em 0.3125em;
-    border-radius: 0.25rem;
-    background: color-mix(in oklch, var(--faint) 45%, var(--paper));
+    border-radius: 0.3125rem;
+    background: color-mix(in oklab, var(--faint) 70%, var(--paper));
   }
 
   .prose pre {
     overflow-x: auto;
-    padding: 0.875rem 1rem;
+    padding: 1rem 1.125rem;
     border: 1px solid var(--faint);
-    border-radius: 0.375rem;
+    border-radius: 0.75rem;
+    background: var(--panel);
     line-height: 1.6;
   }
 
@@ -400,17 +615,18 @@
   .prose table {
     min-width: 100%;
     font-size: 0.9375rem;
+    line-height: 1.5;
   }
 
   .prose :where(th, td) {
-    padding: 0.4375rem 1rem 0.4375rem 0;
+    padding: 0.5rem 1rem 0.5rem 0;
     border-bottom: 1px solid var(--faint);
     text-align: left;
     vertical-align: top;
   }
 
   .prose th {
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .prose .footnotes {
@@ -419,11 +635,11 @@
     border-top: 1px solid var(--faint);
     color: var(--muted);
     font-size: 0.875rem;
+    line-height: 1.6;
   }
 
   .prose sup a {
     padding-inline: 0.125em;
     color: var(--accent);
-    font-variant-numeric: tabular-nums;
   }
 }

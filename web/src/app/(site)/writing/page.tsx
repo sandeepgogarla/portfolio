@@ -14,18 +14,24 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function WritingPage() {
   const { posts } = await getSite();
   const years = Map.groupBy(posts, (post) => yearOf(post.published_on));
+  const feed = (
+    <a href="/rss.xml" className="link text-ink">
+      RSS feed
+    </a>
+  );
   return (
     <>
-      <PageTitle>Writing</PageTitle>
-      {posts.length === 0 && (
-        <p className="mt-6 text-muted">
-          No posts yet. Follow the{" "}
-          <a href="/rss.xml" className="link text-ink">
-            RSS feed
-          </a>{" "}
-          to get the first one.
-        </p>
-      )}
+      <PageTitle
+        note={
+          posts.length > 0 ? (
+            <>New posts are also in the {feed}.</>
+          ) : (
+            <>No posts yet. Follow the {feed} to get the first one.</>
+          )
+        }
+      >
+        Writing
+      </PageTitle>
       {[...years].map(([year, items]) => (
         <Section key={year} title={String(year)}>
           <PostList posts={items} />

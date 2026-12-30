@@ -3,23 +3,48 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Item = { href: string; label: string };
+import { Icon, type IconName } from "./icons";
 
-export function Nav({ items, label, prefetch }: { items: Item[]; label: string; prefetch?: boolean }) {
+type Page = { href: string; label: string };
+
+/** Says which of these pages you are on, or in. */
+function useCurrent() {
   // On the server the year page still has its internal address, /year/2027.
   const path = usePathname().replace(/^\/year(?=\/)/, "");
-  const isCurrent = (href: string) =>
-    path === href || (href !== "/" && href !== "/admin" && path.startsWith(`${href}/`));
+  return (href: string) =>
+    path === href || (href !== "/" && href !== "/admin" && path.startsWith(`${href}/`)) ? "page" : undefined;
+}
 
+/** The menu of the site: at the left, or at the bottom of a phone. The styles are in globals.css. */
+export function Menu({ pages }: { pages: (Page & { icon: IconName })[] }) {
+  const current = useCurrent();
+  return (
+    <nav aria-label="Pages">
+      <ul>
+        {pages.map(({ href, label, icon }) => (
+          <li key={href}>
+            <Link href={href} prefetch aria-current={current(href)}>
+              {label}
+              <Icon name={icon} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** The menu of the admin: only words. */
+export function Nav({ pages, label }: { pages: Page[]; label: string }) {
+  const current = useCurrent();
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[0.875rem] min-[25rem]:gap-x-4 min-[25rem]:text-[0.9375rem]">
-        {items.map(({ href, label }) => (
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.9375rem]">
+        {pages.map(({ href, label }) => (
           <li key={href}>
             <Link
               href={href}
-              prefetch={prefetch}
-              aria-current={isCurrent(href) ? "page" : undefined}
+              aria-current={current(href)}
               className="inline-block py-1 text-muted decoration-accent decoration-2 underline-offset-[0.4em] transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline"
             >
               {label}

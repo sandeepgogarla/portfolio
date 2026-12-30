@@ -19,8 +19,7 @@ export default async function GuestbookPage() {
   const entries = await getGuestbook();
   return (
     <>
-      <PageTitle>Guestbook</PageTitle>
-      <p className="mt-4 text-muted">Say hello, tell me what you are making, or leave a kind word.</p>
+      <PageTitle note="Say hello, tell me what you are making, or leave a kind word.">Sign my guestbook</PageTitle>
       <div className="mt-8">
         {entries ? (
           <GuestbookForm />
@@ -31,16 +30,16 @@ export default async function GuestbookPage() {
       {entries && (
         <Section title="Messages">
           {entries.length > 0 ? (
-            <ul className="grid gap-y-5">
+            <ul className="divide-y divide-faint">
               {entries.map(({ id, name, message, day }) => (
-                <li key={id}>
-                  <p className="flex flex-wrap items-baseline justify-between gap-x-6">
-                    <span className="font-medium wrap-anywhere">{name}</span>
-                    <time dateTime={day} className="text-[0.9375rem] text-muted">
-                      {formatDate(day)}
-                    </time>
+                <li key={id} className="py-4 first:pt-0">
+                  <p className="wrap-anywhere whitespace-pre-line">
+                    <span className="font-semibold">{name}</span>
+                    {` — ${message}`}
                   </p>
-                  <p className="wrap-anywhere whitespace-pre-line">{message}</p>
+                  <time dateTime={day} className="mt-1 block text-[0.8125rem] text-muted">
+                    {formatDate(day)}
+                  </time>
                 </li>
               ))}
             </ul>

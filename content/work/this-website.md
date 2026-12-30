@@ -14,9 +14,9 @@ list of finished work. This one also shows the year while it is happening.
 
 ## What it does
 
-The line at the top of every page is the year, one tick for each day. A tick grows when I ship something,
-publish a post or write a line in the log. [The year page](/2027) has the details: goals, numbers and what
-happened when.
+The home page shows the year as a grid, with one square for each day. A square gets colour when I ship
+something, publish a post or write a line in the log. [The year page](/2027) has the details: goals, numbers
+and what happened when.
 
 Everything on the site is either a text file or a row in a database, and I can change both without
 touching the code.

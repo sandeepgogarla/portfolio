@@ -4,14 +4,15 @@ import { test } from "node:test";
 import { collections, profileFields, readForm } from "./collections.ts";
 
 /** What the API gets when somebody fills in only these fields. */
-function send(name: keyof typeof collections, filled: Record<string, string>) {
+function send(name: keyof typeof collections | "profile", filled: Record<string, string>) {
+  const fields = name === "profile" ? profileFields : collections[name].fields;
   const form = new FormData();
-  for (const [field, { kind }] of Object.entries(collections[name].fields)) {
+  for (const [field, { kind }] of Object.entries(fields)) {
     // Browsers leave out a checkbox that is not ticked, and send every other field.
     if (kind !== "checkbox") form.set(field, "");
   }
   for (const [field, value] of Object.entries(filled)) form.set(field, value);
-  return readForm(collections[name].fields, form);
+  return readForm(fields, form);
 }
 
 test("an address is made from the title when it is left empty", () => {
@@ -33,6 +34,12 @@ test("empty fields say what they mean", () => {
 
 test("tags are separated by commas", () => {
   assert.deepEqual(send("posts", { tags: " design, ,code ," }).tags, ["design", "code"]);
+});
+
+test("a story has one line for each step", () => {
+  // Browsers send a line break as two characters.
+  assert.deepEqual(send("profile", { story: "First, this\r\n\r\n then that " }).story, ["First, this", "then that"]);
+  assert.deepEqual(send("profile", {}).story, []);
 });
 
 test("every field has a label, and nobody has to fill in a checkbox", () => {

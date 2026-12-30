@@ -6,10 +6,15 @@ handle: ada
 role: Developer
 location:             # empty on purpose
 photo:                # empty on purpose
+headline: I build *engines*.
 intro: |
   I build things.
 
   And I count them.
+story:
+  - Grew up in London.
+  - "[Built a loom](/work/loom) at 16."   # quoted, because of the bracket
+  - Now building [the engine](/work/engine).
 email: you@example.com
 availability: open
 availability_note: Taking on work

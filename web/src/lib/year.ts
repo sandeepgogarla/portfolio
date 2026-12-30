@@ -24,17 +24,37 @@ export function localDay(now: Date): Day {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-/**
- * The colour of a day. The year goes once around the colour wheel: blue in January, green in April,
- * yellow in July, red in October and back to blue.
- */
-export const hueOf = (day: Day) =>
-  Math.round((610 - (360 * (dayOfYear(day) - 1)) / daysIn(yearOf(day))) % 360);
+// The year as a grid: a column for each week, from Monday at the top to Sunday at the bottom.
+
+/** How many squares of the first column belong to the year before. */
+const missing = (year: number) => (new Date(Date.UTC(year, 0, 1)).getUTCDay() + 6) % 7;
+
+export const weeksIn = (year: number) => Math.ceil((missing(year) + daysIn(year)) / 7);
+
+function placeOfNumber(year: number, number: number) {
+  const index = missing(year) + number - 1;
+  return { week: Math.floor(index / 7), weekday: ((index % 7) + 7) % 7 };
+}
+
+export const placeOf = (day: Day) => placeOfNumber(yearOf(day), dayOfYear(day));
+
+/** The day in a square of the grid, if there is one. */
+export function dayAt(year: number, week: number, weekday: number): Day | null {
+  const number = week * 7 + weekday - missing(year) + 1;
+  return number >= 1 && number <= daysIn(year) ? dayFromNumber(year, number) : null;
+}
 
 /** How many days of the year have started. 0 before it begins, and all of them once it is over. */
 export function daysElapsed(year: number, today: Day) {
   const number = (utc(today) - Date.UTC(year, 0, 1)) / DAY + 1;
   return Math.min(Math.max(number, 0), daysIn(year));
+}
+
+/** How far the year is, for CSS: the share that has passed, and the last square that has started. */
+export function clock(year: number, today: Day) {
+  const elapsed = daysElapsed(year, today);
+  const { week, weekday } = placeOfNumber(year, elapsed);
+  return { "--elapsed": elapsed / daysIn(year), "--week": week, "--weekday": weekday };
 }
 
 /** Where the year stands, in words. */
@@ -45,21 +65,14 @@ export function standing(year: number, today: Day): string {
   return left === 1 ? `${year} starts tomorrow` : `${year} starts in ${left} days`;
 }
 
-// The scripts below run in the page before anything is drawn, so nobody sees the wrong colour, theme or
-// date flash by. They repeat the sums above in plain JavaScript, and year.test.ts checks that both
-// always agree.
+// The scripts below run in the page before anything is drawn, so nobody sees the wrong theme or date
+// flash by. They repeat the sums above in plain JavaScript, and year.test.ts checks that both always
+// agree.
 
 export const themeScript = `(() => {
-  const root = document.documentElement;
-  const now = new Date();
-  const year = now.getFullYear();
-  const start = Date.UTC(year, 0, 1);
-  const passed = Date.UTC(year, now.getMonth(), now.getDate()) - start;
-  const turn = passed / (Date.UTC(year + 1, 0, 1) - start);
-  root.style.setProperty("--hue", Math.round((610 - 360 * turn) % 360));
   try {
     const theme = localStorage.getItem("theme");
-    if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
   } catch {}
 })()`;
 
@@ -69,9 +82,14 @@ const numberOfToday = (year: number) => `
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const number = (today - ${Date.UTC(year, 0, 1)}) / ${DAY} + 1;`;
 
-export const elapsedScript = (year: number) => `(() => {${numberOfToday(year)}
+/** Gives the values of clock() to the element that this script is in. */
+export const clockScript = (year: number) => `(() => {${numberOfToday(year)}
   const elapsed = Math.min(Math.max(number, 0), ${daysIn(year)});
-  document.documentElement.style.setProperty("--elapsed", elapsed / ${daysIn(year)});
+  const index = ${missing(year)} + elapsed - 1;
+  const { style } = document.currentScript.parentElement;
+  style.setProperty("--elapsed", elapsed / ${daysIn(year)});
+  style.setProperty("--week", Math.floor(index / 7));
+  style.setProperty("--weekday", (index + 7) % 7);
 })()`;
 
 export const standingScript = (year: number, id: string) => `(() => {${numberOfToday(year)}

@@ -63,7 +63,7 @@ test("somebody who writes too often is told when to come back", async ({ page })
 });
 
 test("a guestbook message appears once it is approved, and goes when it is hidden", async ({ page, admin }) => {
-  const message = unique("Lovely ruler");
+  const message = unique("Lovely grid");
   await page.goto("/guestbook");
   await page.getByLabel("Your name").fill("Mary");
   await page.getByLabel("Your message").fill(message);

@@ -45,11 +45,19 @@ export const plural = (count: number, one: string, many = `${one}s`) =>
 export const inWords = (items: string[]) =>
   new Intl.ListFormat("en-GB", { type: "conjunction" }).format(items);
 
-/** The first paragraph of a Markdown text, without the Markdown. */
-export const firstParagraph = (markdown: string) =>
+/** Text without its Markdown. */
+export const plainText = (markdown: string) =>
   markdown
-    .trim()
-    .split(/\n\s*\n/)[0]!
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/[*_`]/g, "")
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, " ")
+    .trim();
+
+export const firstParagraph = (markdown: string) => plainText(markdown.trim().split(/\n\s*\n/)[0]!);
+
+/** "I build *websites*." in parts. Every second one was between stars or underscores. */
+export const highlighted = (text: string) => text.split(/[*_]([^*_]+)[*_]/);
+
+/** "3 min read", for people who read 220 words a minute. */
+export const readingTime = (text: string) =>
+  `${Math.max(1, Math.round(text.trim().split(/\s+/).length / 220))} min read`;

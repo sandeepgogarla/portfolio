@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { WorkList } from "@/components/lists";
+import { WorkCards, WorkList } from "@/components/lists";
 import { PageTitle, Section } from "@/components/section";
 import { getSite, type Work } from "@/lib/content";
 import { describe } from "@/lib/metadata";
@@ -22,20 +22,33 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WorkPage() {
   const { work } = await getSite();
+  const featured = work.filter((item) => item.featured);
   return (
-    <>
-      <PageTitle>Work</PageTitle>
-      {work.length === 0 && <p className="mt-6 text-muted">Nothing to show yet. The first thing is being made.</p>}
+    <div className="[--column:42rem]">
+      <PageTitle
+        note={
+          work.length > 0
+            ? "What I have made, and what I am making now."
+            : "Nothing to show yet. The first thing is being made."
+        }
+      >
+        Work
+      </PageTitle>
+      {featured.length > 0 && (
+        <div className="mt-8">
+          <WorkCards work={featured} />
+        </div>
+      )}
       {groups.map(([kind, title]) => {
-        const items = work.filter((item) => item.kind === kind);
+        const items = work.filter((item) => item.kind === kind && !item.featured);
         return (
           items.length > 0 && (
             <Section key={kind} title={title}>
-              <WorkList work={items} />
+              <WorkList work={items} detailed />
             </Section>
           )
         );
       })}
-    </>
+    </div>
   );
 }

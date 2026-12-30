@@ -6,6 +6,7 @@ import { Goals } from "@/components/goals";
 import { GrowthChart } from "@/components/growth-chart";
 import { Log } from "@/components/log";
 import { Section } from "@/components/section";
+import { YearClock, YearGrid } from "@/components/year-grid";
 import { getSite, getYear } from "@/lib/content";
 import { describe } from "@/lib/metadata";
 import { summarize } from "@/lib/summary";
@@ -41,21 +42,24 @@ export default async function YearPage({ params }: PageProps<"/year/[year]">) {
 
   return (
     <>
-      <h1 className="-ml-[0.04em] text-[clamp(2.75rem,12vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.05em]">
-        {year}
-      </h1>
-      <p className="mt-4 text-muted">{summarize(report)}</p>
+      <h1 className="text-5xl leading-none font-bold tracking-[-0.03em]">{year}</h1>
+      <p className="mt-3 text-muted">{summarize(report)}</p>
 
-      {report.goals.length > 0 && (
-        <Section title="Goals">
-          <Goals goals={report.goals} pace={isCurrent} />
-          {isCurrent && (
-            <p className="mt-6 text-sm text-muted">
-              The mark below each row moves with the calendar. A row that is filled up to its mark is on time.
-            </p>
-          )}
-        </Section>
-      )}
+      <YearClock year={year}>
+        <div className="mt-8">
+          <YearGrid year={year} events={report.events} />
+        </div>
+        {report.goals.length > 0 && (
+          <Section title="Goals">
+            <Goals goals={report.goals} pace={isCurrent} />
+            {isCurrent && (
+              <p className="mt-6 text-sm text-muted">
+                The mark below each row moves with the calendar. A row that is filled up to its mark is on time.
+              </p>
+            )}
+          </Section>
+        )}
+      </YearClock>
 
       {charts.length > 0 && (
         <Section title="Growth">

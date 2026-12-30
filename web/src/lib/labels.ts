@@ -30,6 +30,13 @@ export const workKinds: Record<Schemas["Work"]["kind"], string> = {
   project: "Side project",
 };
 
+/** What stands before the title of something that happened. */
+export const eventVerbs: Record<Schemas["YearReport"]["events"][number]["kind"], string> = {
+  shipped: "Shipped ",
+  wrote: "Wrote ",
+  log: "",
+};
+
 export const workStatuses: Record<Schemas["Work"]["status"], string> = {
   idea: "Idea",
   building: "Building",

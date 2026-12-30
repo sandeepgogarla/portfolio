@@ -104,7 +104,14 @@ def content() -> Content:
     """One of everything, including the things visitors must never see."""
     return Content(
         profile=Profile(
-            name="Ada", role="Developer", intro="Hello.", email="ada@example.com", focus_year=YEAR
+            name="Ada",
+            role="Developer",
+            headline="I build *engines*.",
+            intro="Hello.",
+            story=["Grew up in London.", "[Built a shop](/work/shop)."],
+            email="ada@example.com",
+            focus_year=YEAR,
+            accent="green",
         ),
         links=[Link(label="GitHub", url="https://github.com/ada", position=0)],
         services=[
@@ -120,6 +127,7 @@ def content() -> Content:
                 summary="A shop",
                 status="live",
                 shipped_on=TODAY,
+                logo="/shop.png",
                 stack=["Python", "Postgres"],
                 body="The **story**",
             ),

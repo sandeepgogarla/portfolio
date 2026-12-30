@@ -5,16 +5,23 @@ handle: ada
 pronunciation: AY-da LUV-lace
 role: Programmer
 location: London
+headline: I teach *machines* to _count well_.
 intro: |
   I write programs for machines that do not exist yet. Here is [some of my work](/work).
 
   In 2026 I am counting everything I finish.
+story:
+  - Grew up with numbers.
+  - "[The engine](/work/engine) came next, with **twenty-five** steps."
 email: ada@example.com
 availability: limited
 focus_year: 2026
+accent: green
 links:
   - label: GitHub
     url: https://github.com/ada
+  - label: My letters
+    url: https://letters.example.com
 services:
   - title: Programs
     description: Written, checked by hand and explained in the margin.

@@ -21,5 +21,5 @@ export function Views({ slug, count }: { slug: string; count: number }) {
     return () => leaving.abort();
   }, [slug]);
 
-  return views > 0 ? <span>{plural(views, "view")}</span> : null;
+  return views > 0 ? ` · ${plural(views, "view")}` : null;
 }

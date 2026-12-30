@@ -1,6 +1,6 @@
 ---
 title: How this site works
-summary: The year as a ruler, text files that fill a database, and pages that stay up when the server does not.
+summary: The year as a grid, text files that fill a database, and pages that stay up when the server does not.
 published_on: 2026-12-30
 tags: [nextjs, python, postgres]
 ---
@@ -8,23 +8,30 @@ tags: [nextjs, python, postgres]
 This site does one unusual thing: it counts a year in public. The rest of it is meant to stay out of your way.
 Here is how both halves work.
 
-## The line at the top
+## The year as a grid
 
-The ruler at the top of every page is the year, with one tick for each day. The days that have passed are in
-colour, and the rest are grey. A tick is longer when something happened that day: a launch, a post or a line
-in the log.
+The grid on the home page has one square for each day of the year and one column for each week. A square gets
+colour when something happened that day: a launch, a post or a line in the log. The ring is today, and the
+paler squares are the days to come.
 
-The colour means something too. It goes once around the colour wheel in a year, so every day has its own, and
-the whole site takes the colour of today. That is two lines of arithmetic:
+The pages are made long before anybody reads them, so they cannot know what day it is. A short script inside
+the page finds out and tells the grid where to stop:
 
-```ts
-const done = (day - 1) / daysInYear;
-const hue = (610 - 360 * done) % 360;
+```js
+const index = emptySquares + dayOfYear - 1;
+grid.style.setProperty("--week", Math.floor(index / 7));
+grid.style.setProperty("--weekday", index % 7);
 ```
 
-Colours that change every day could make text hard to read on some Tuesday in March, and nobody would know
-until then. So a test tries every colour of the year, in light and in dark. The first time it ran, it found a
-grey that was slightly too light.
+It runs before the browser draws anything, so nobody sees the wrong day first. The same sums are done once
+more after the page has loaded, for people who leave it open overnight, and a test checks that both agree on
+every day of four years.
+
+## One colour
+
+The colour of the links, the buttons and the squares is one word in a text file. There are seven to choose
+from. A test measures the contrast of every text with each of them, in light and in dark, so whichever I pick,
+the site stays easy to read.
 
 ## Two ways to change it
 
@@ -49,7 +56,7 @@ places, the command stops and asks which version to keep.
 | What you see | Where it comes from |
 | --- | --- |
 | The page itself | A finished file, made again when something on it changes |
-| Today on the ruler | Your browser, because only it knows what day it is where you are |
+| Today in the grid | Your browser, because only it knows what day it is where you are |
 | The views of a post | The database, a moment after the page has opened |
 
 Reading a page does not wait for the database, so it opens quickly, and a busy day costs nothing extra. If the

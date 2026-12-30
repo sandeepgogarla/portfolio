@@ -753,8 +753,18 @@ export interface components {
              * @default UTC
              */
             timezone: string;
+            /**
+             * Headline
+             * @default
+             */
+            headline: string;
             /** Intro */
             intro: string;
+            /**
+             * Story
+             * @default []
+             */
+            story: string[];
             /** Email */
             email: string;
             /**
@@ -780,6 +790,12 @@ export interface components {
             availability_note: string;
             /** Focus Year */
             focus_year: number;
+            /**
+             * Accent
+             * @default blue
+             * @enum {string}
+             */
+            accent: "blue" | "violet" | "pink" | "red" | "orange" | "green" | "teal";
         };
         /** PublicGoal */
         PublicGoal: {
@@ -832,8 +848,12 @@ export interface components {
             location: string;
             /** Timezone */
             timezone: string;
+            /** Headline */
+            headline: string;
             /** Intro */
             intro: string;
+            /** Story */
+            story: string[];
             /** Email */
             email: string;
             /** Photo */
@@ -849,6 +869,11 @@ export interface components {
             availability_note: string;
             /** Focus Year */
             focus_year: number;
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "blue" | "violet" | "pink" | "red" | "orange" | "green" | "teal";
         };
         /** PublicService */
         PublicService: {
@@ -1024,6 +1049,8 @@ export interface components {
             url: string;
             /** Repo */
             repo: string;
+            /** Logo */
+            logo: string;
             /** Cover */
             cover: string;
             /** Cover Alt */
@@ -1067,6 +1094,8 @@ export interface components {
             url: string;
             /** Repo */
             repo: string;
+            /** Logo */
+            logo: string;
             /** Cover */
             cover: string;
             /** Cover Alt */
@@ -1344,6 +1373,11 @@ export interface components {
              * @default
              */
             repo: string;
+            /**
+             * Logo
+             * @default
+             */
+            logo: string;
             /**
              * Cover
              * @default

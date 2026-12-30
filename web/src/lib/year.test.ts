@@ -3,16 +3,19 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
 import {
+  clock,
+  clockScript,
+  dayAt,
   dayFromNumber,
   dayOfYear,
   daysElapsed,
   daysIn,
-  elapsedScript,
-  hueOf,
   localDay,
+  placeOf,
   standing,
   standingScript,
   themeScript,
+  weeksIn,
   yearOf,
 } from "./year.ts";
 
@@ -35,13 +38,12 @@ function runOn(day: string, script: string, storage: Record<string, string> | nu
   const styles = new Map<string, string>();
   const dataset: Record<string, string> = {};
   const caption = { textContent: "" };
+  const setProperty = (name: string, value: unknown) => styles.set(name, String(value));
   runInNewContext(script, {
     Date: Clock,
     document: {
-      documentElement: {
-        dataset,
-        style: { setProperty: (name: string, value: unknown) => styles.set(name, String(value)) },
-      },
+      documentElement: { dataset },
+      currentScript: { parentElement: { style: { setProperty } } },
       getElementById: (id: string) => (id === "caption" ? caption : null),
     },
     localStorage: {
@@ -56,12 +58,9 @@ function runOn(day: string, script: string, storage: Record<string, string> | nu
 
 test("the scripts in the page agree with the site on every day", () => {
   for (const day of everyDay) {
-    assert.equal(runOn(day, themeScript).styles.get("--hue"), String(hueOf(day)), day);
-    assert.equal(
-      runOn(day, elapsedScript(YEAR)).styles.get("--elapsed"),
-      String(daysElapsed(YEAR, day) / daysIn(YEAR)),
-      day,
-    );
+    const styles = Object.fromEntries(runOn(day, clockScript(YEAR)).styles);
+    const expected = Object.entries(clock(YEAR, day)).map(([name, value]) => [name, String(value)]);
+    assert.deepEqual(styles, Object.fromEntries(expected), day);
     assert.equal(runOn(day, standingScript(YEAR, "caption")).caption, standing(YEAR, day), day);
   }
 });
@@ -70,8 +69,7 @@ test("a chosen theme is used, and anything else in its place is ignored", () => 
   assert.equal(runOn("2027-01-01", themeScript, { theme: "dark" }).dataset.theme, "dark");
   assert.equal(runOn("2027-01-01", themeScript, { theme: "pink" }).dataset.theme, undefined);
   assert.equal(runOn("2027-01-01", themeScript, {}).dataset.theme, undefined);
-  const blocked = runOn("2027-01-01", themeScript, null);
-  assert.equal(blocked.styles.get("--hue"), "250");
+  assert.equal(runOn("2027-01-01", themeScript, null).dataset.theme, undefined); // and nothing breaks
 });
 
 test("the year in words", () => {
@@ -88,14 +86,25 @@ test("the elapsed days stay inside the year", () => {
   assert.equal(daysElapsed(2027, "2030-06-01"), 365);
 });
 
-test("the colour goes once around the wheel, in small steps", () => {
-  assert.equal(hueOf("2027-01-01"), 250);
-  for (const [index, day] of everyDay.entries()) {
-    const next = everyDay[index + 1];
-    if (!next) break;
-    const step = (hueOf(day) - hueOf(next) + 360) % 360;
-    assert.ok(step <= 2, `${day} to ${next} jumps by ${step}`);
+test("every day has its own square in the grid, and weeks start on Monday", () => {
+  assert.deepEqual(placeOf("2027-01-01"), { week: 0, weekday: 4 }); // a Friday
+  assert.deepEqual(placeOf("2027-01-04"), { week: 1, weekday: 0 });
+  for (const day of everyDay) {
+    const { week, weekday } = placeOf(day);
+    assert.ok(week >= 0 && week < weeksIn(yearOf(day)), day);
+    assert.equal(dayAt(yearOf(day), week, weekday), day);
   }
+  assert.equal(dayAt(2027, 0, 3), null); // still 2026
+  assert.equal(dayAt(2027, 52, 5), null); // already 2028
+  assert.equal(weeksIn(2040), 54); // a leap year that starts on a Sunday
+});
+
+test("the clock stops at the edges of the year", () => {
+  assert.deepEqual(clock(2027, "2026-12-30"), { "--elapsed": 0, "--week": 0, "--weekday": 3 });
+  assert.equal(dayAt(2027, 0, 3), null); // the square before 1 January, so no day has started
+  // 2029 starts on a Monday, so there is no square before it.
+  assert.deepEqual(clock(2029, "2028-06-01"), { "--elapsed": 0, "--week": -1, "--weekday": 6 });
+  assert.deepEqual(clock(2027, "2030-01-01"), { "--elapsed": 1, "--week": 52, "--weekday": 4 });
 });
 
 test("numbers and dates turn into each other", () => {

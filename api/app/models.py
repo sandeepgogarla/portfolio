@@ -85,6 +85,7 @@ PageAddress = Annotated[str, StringConstraints(max_length=2_000), AfterValidator
 FileAddress = Annotated[str, StringConstraints(max_length=2_000), AfterValidator(_file_address)]
 Tag = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 Tags = Annotated[list[Tag], Field(max_length=20), AfterValidator(_tags)]
+Sentence = Annotated[str, StringConstraints(min_length=1, max_length=300)]
 Year = Annotated[int, Field(ge=2000, le=2100)]
 Amount = Annotated[Decimal, Field(max_digits=16, decimal_places=2)]
 Position = Annotated[int, Field(ge=-1_000_000, le=1_000_000)]
@@ -99,6 +100,7 @@ def _slug(value: str) -> str:
 Slug = Annotated[str, StringConstraints(min_length=1, max_length=80), AfterValidator(_slug)]
 
 Availability = Literal["open", "limited", "closed"]
+Accent = Literal["blue", "violet", "pink", "red", "orange", "green", "teal"]
 WorkKind = Literal["product", "project", "client"]
 WorkStatus = Literal["idea", "building", "live", "paused", "retired"]
 Tracks = Literal["manual", "shipped", "products", "projects", "clients", "writing", "metric"]
@@ -125,13 +127,16 @@ class Profile(Editable):
     role: Line
     location: OptionalLine = ""
     timezone: Annotated[str, AfterValidator(_timezone)] = "UTC"
+    headline: Annotated[str, StringConstraints(max_length=120)] = ""
     intro: Text
+    story: Annotated[list[Sentence], Field(max_length=20)] = []
     email: Email
     photo: FileAddress = ""
     resume: FileAddress = ""
     availability: Availability = "open"
     availability_note: OptionalLine = ""
     focus_year: Year
+    accent: Accent = "blue"
 
 
 class Link(Editable):
@@ -159,7 +164,7 @@ class Work(Editable):
     slug: Slug
     kind: WorkKind
     title: Line
-    summary: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+    summary: Sentence
     status: WorkStatus
     role: OptionalLine = ""
     client: OptionalLine = ""
@@ -167,6 +172,7 @@ class Work(Editable):
     stack: Tags = []
     url: WebAddress = ""
     repo: WebAddress = ""
+    logo: FileAddress = ""
     cover: FileAddress = ""
     cover_alt: OptionalLine = ""
     started_on: date | None = None
@@ -190,7 +196,7 @@ class Work(Editable):
 class Post(Editable):
     slug: Slug
     title: Line
-    summary: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+    summary: Sentence
     published_on: date | None = None
     tags: Tags = []
     cover: FileAddress = ""
@@ -246,7 +252,7 @@ class Goal(Editable):
 
 class LogEntry(Editable):
     day: date
-    title: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+    title: Sentence
     url: PageAddress = ""
     is_public: bool = True
 
@@ -285,13 +291,16 @@ class PublicProfile(Public):
     role: str
     location: str
     timezone: str
+    headline: str
     intro: str
+    story: list[str]
     email: str
     photo: str
     resume: str
     availability: Availability
     availability_note: str
     focus_year: int
+    accent: Accent
 
 
 class PublicLink(Public):
@@ -324,6 +333,7 @@ class WorkSummary(Public):
     stack: list[str]
     url: str
     repo: str
+    logo: str
     cover: str
     cover_alt: str
     started_on: date | None

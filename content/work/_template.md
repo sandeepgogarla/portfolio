@@ -14,6 +14,7 @@ role:                   # What you did, for example Design and code
 client:                 # Who it was for, if it was client work
 outcome:                # What changed because of it, in one sentence. Only claim what you can show
 stack: []               # [Next.js, Postgres]
+logo:                   # /logos/my-product.png, a small square picture you put in web/public
 cover:                  # /covers/my-product.png, a picture you put in web/public
 cover_alt:              # What the picture shows, for people who cannot see it
 is_public: true         # false hides it, but it still counts towards your goals

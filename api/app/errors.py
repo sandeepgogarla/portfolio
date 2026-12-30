@@ -58,7 +58,7 @@ def explain(error: Mapping[str, Any]) -> str:
         case "string_too_long":
             return f"Keep this under {ctx['max_length']} characters."
         case "string_type":
-            return "This should be text."
+            return "This should be text. If it contains a colon, put quotes around it."
         case "list_type":
             return "This should be a list, like [first, second]."
         case "literal_error" | "enum":

@@ -148,7 +148,8 @@ browser ── Next.js (web/) ── FastAPI (api/) ── Postgres
 | `api/` | The API, the database schema and the `npm run content` command |
 | `scripts/` | What is behind `npm run ...` |
 
-The colours are at the top of `web/src/app/globals.css`.
+You choose the colour of the site with `accent` in `content/profile.yaml`. All the others are at the top of
+`web/src/app/globals.css`.
 
 ### Tests
 
@@ -189,6 +190,10 @@ above, and give the second one `API_URL` with the address of the first. For the 
 
 ## Credits
 
-The idea of a quiet, one-column personal site with a guestbook comes from
-[Dhravya Shah's dhravya.dev](https://dhravya.dev) ([source](https://github.com/Dhravya/dhravya.dev)). The design,
-code and words here are new. The typeface is [Geist](https://vercel.com/font), under the SIL Open Font License.
+The look follows [Dhravya Shah's dhravya.dev](https://dhravya.dev)
+([source](https://github.com/Dhravya/dhravya.dev)): the menu at the side, the big headline and the short lists
+below it. Its license welcomes inspiration and asks people not to copy the code, so the code, drawings and words
+here are new.
+
+The typeface is [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License.
+The signs of GitHub, X and other sites come from [Simple Icons](https://simpleicons.org), under CC0.

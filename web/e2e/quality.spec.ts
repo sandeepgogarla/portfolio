@@ -51,6 +51,24 @@ test("nothing is wider than the screen", async ({ page }) => {
   }
 });
 
+test("the menu at the bottom of a phone never covers what has the focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/");
+  const top = (await page.getByRole("banner").boundingBox())!.y;
+  expect(top).toBeGreaterThan(600);
+
+  await page.getByRole("main").focus();
+  const last = page.getByRole("button", { name: /Switch to/ });
+  while (!(await last.evaluate((button) => button === document.activeElement))) {
+    await page.keyboard.press("Tab");
+    const { bottom, text } = await page.evaluate(() => {
+      const { bottom } = document.activeElement!.getBoundingClientRect();
+      return { bottom, text: document.activeElement!.textContent };
+    });
+    expect(bottom, text).toBeLessThanOrEqual(top);
+  }
+});
+
 test("a keyboard is enough", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

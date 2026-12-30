@@ -2,7 +2,7 @@
 
 import "./globals.css";
 
-import PageError from "./(site)/error";
+import { PageError } from "@/components/page-error";
 
 /** The last resort, for when even the layout around the pages fails. */
 export default function GlobalError(props: { error: unknown; retry: () => void }) {

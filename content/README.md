@@ -12,7 +12,7 @@ instead, and changes nothing.
 
 | File | What is in it |
 | --- | --- |
-| `profile.yaml` | Your name, intro, links, services and testimonials |
+| `profile.yaml` | Your name, headline, story, links, services and testimonials |
 | `work/*.md` | One file for each product, project or client job |
 | `writing/*.md` | One file for each post |
 | `goals.yaml` | What you want from the year |
@@ -42,12 +42,15 @@ you want. Nothing gets lost by accident.
 | Setting | What it does | Example |
 | --- | --- | --- |
 | `is_sample` | `true` adds a note that this is sample content and keeps search engines away | `false` |
-| `name` | Needed. Your name, as the title of the home page | `Sandeep Gogarla` |
-| `role` | Needed. What you do, in a few words | `Freelance web developer` |
-| `intro` | Needed. One or two short paragraphs under your name | |
+| `name` | Needed. Your name, above the headline | `Sandeep Gogarla` |
+| `role` | Needed. What you do, in a few words. Search results show it next to your name | `Freelance web developer` |
+| `headline` | The big sentence on the home page. Words between `*` are in colour. If it is empty, your name is there instead | `I build *websites*.` |
+| `intro` | Needed. One or two sentences under the headline | |
+| `story` | A list, one line for each step on your way here. Links work | |
 | `email` | Needed. Where people can write to you. It is shown on the site | `you@example.com` |
 | `focus_year` | Needed. The year the site counts | `2027` |
-| `handle` | The name you use online | `sandeepgogarla` |
+| `accent` | The colour of links and buttons: `blue`, `violet`, `pink`, `red`, `orange`, `green` or `teal` | `blue` |
+| `handle` | The name you use online. Only search engines see it, so that they find you by it | `sandeepgogarla` |
 | `location` | Where you are | `Lisbon, Portugal` |
 | `timezone` | Decides when a new day starts | `Europe/Lisbon` |
 | `pronunciation` | How to say your name | `JAY-mee LEE` |
@@ -57,9 +60,11 @@ you want. Nothing gets lost by accident.
 | `availability` | `open`, `limited` or `closed`. With `closed`, the site stops asking for work | `open` |
 | `availability_note` | One line next to it | `Next opening in March` |
 
-`links` are at the bottom of every page: a `label` and a `url` each. `services` are on the Hire me page: a
-`title`, a `description` and a `price`, where the price is any text, such as `From $900`. `testimonials` have a
-`quote` and an `author`, and optionally their `role` and a `url`.
+`links` are the icons under your introduction: a `label` and a `url` each. GitHub, LinkedIn, X, YouTube,
+Instagram, Upwork, Fiverr and a dozen others have an icon of their own, and any other address gets a globe.
+
+`services` are on the Hire me page: a `title`, a `description` and a `price`, where the price is any text, such
+as `From $900`. `testimonials` have a `quote` and an `author`, and optionally their `role` and a `url`.
 
 ## work/*.md
 
@@ -75,6 +80,7 @@ Copy `work/_template.md`. The name of the file is the address: `my-product.md` b
 | `url`, `repo` | Where to see it and where the code is |
 | `role`, `client`, `outcome` | What you did, who it was for and what changed because of it |
 | `stack` | What you used, like `[Next.js, Postgres]` |
+| `logo` | A small square picture next to the title. Without one, the first letter is shown |
 | `cover`, `cover_alt` | A picture, and a description of it for people who cannot see it |
 | `is_public` | `false` hides it. It still counts towards your goals |
 | `position` | Lower numbers come first. Leave it out to sort by date |

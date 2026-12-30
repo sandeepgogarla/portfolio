@@ -42,9 +42,13 @@ def test_supabases_public_api_can_read_nothing(conn: Connection) -> None:
         "insert into posts (slug, title, summary, published_on) values ('a', 'A', 'A', '2027-01-01')",
         "insert into goals (year, title, target) values (2027, 'A', 0)",
         "insert into goals (year, title, target, tracks) values (2027, 'A', 1, 'metric')",
+        "insert into work (slug, kind, title, summary, status, logo) "
+        "values ('a', 'project', 'A', 'A', 'idea', 'http://example.com/a.png')",
         "insert into links (label, url) values ('X', 'javascript:alert(1)')",
         "insert into profile (id, name, role, intro, email, focus_year) "
         "values (2, 'A', 'A', 'A', 'a@b.c', 2027)",
+        "insert into profile (name, role, intro, email, focus_year, accent) "
+        "values ('A', 'A', 'A', 'a@b.c', 2027, 'beige')",
     ],
 )
 def test_impossible_rows_are_refused(conn: Connection, statement: str) -> None:

@@ -3,12 +3,22 @@ import { expect, test } from "./fixtures";
 test("the home page introduces you and shows the best work, the latest posts and the goals", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Ada Lovelace, Programmer");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ada Lovelace");
-  await expect(page.getByText("Programmer in London")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I teach machines to count well.");
+  await expect(page.locator("h1 em")).toHaveText(["machines", "count well"]);
+  await expect(page.getByText("Ada Lovelace · Programmer in London")).toBeVisible();
   await expect(page.getByText("I have room for one more project.")).toBeVisible();
 
   const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: "The engine" })).toBeVisible();
+  await expect(main.getByRole("listitem").filter({ hasText: "came next, with twenty-five steps." })).toBeVisible();
+  for (const [name, address] of [
+    ["GitHub", "https://github.com/ada"],
+    ["My letters", "https://letters.example.com"],
+    ["Email", "mailto:ada@example.com"],
+  ] as const) {
+    await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", address);
+  }
+
+  await expect(main.getByRole("link", { name: "The engine" })).toHaveCount(2); // in the story and in the list
   await expect(main.getByRole("link", { name: "First notes" })).toHaveCount(0); // it is not featured
   await expect(main.getByText("Unfinished thoughts")).toHaveCount(0);
   await expect(main.getByText("1 of 3")).toBeVisible();
@@ -24,9 +34,9 @@ test("the menu goes everywhere and says where you are", async ({ page }) => {
     ["Work", "/work", "Work"],
     ["Writing", "/writing", "Writing"],
     ["2026", "/2026", "2026"],
-    ["Guestbook", "/guestbook", "Guestbook"],
+    ["Guestbook", "/guestbook", "Sign my guestbook"],
     ["Hire me", "/hire", "Hire me"],
-    ["Home", "/", "Ada Lovelace"],
+    ["Home", "/", "I teach machines to count well."],
   ] as const) {
     await menu.getByRole("link", { name }).click();
     await expect(page).toHaveURL(address);
@@ -47,7 +57,7 @@ test("a piece of work leads with what changed because of it", async ({ page }) =
   await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
 });
 
-test("a post renders its Markdown and counts a visitor once", async ({ page }) => {
+test("a post renders its Markdown", async ({ page }) => {
   await page.goto("/writing/first-program");
   await expect(page.getByText("10 August 2026")).toBeVisible();
   await expect(page.locator("pre code span").filter({ hasText: "def" }).first()).toBeVisible();
@@ -55,12 +65,33 @@ test("a post renders its Markdown and counts a visitor once", async ({ page }) =
   await expect(page.getByRole("checkbox")).toHaveCount(2);
   await page.getByRole("link", { name: "1", exact: true }).click();
   await expect(page.getByText("The engine was never finished.")).toBeInViewport();
+});
 
-  const views = page.getByText(/^[\d,]+ views?$/);
-  await expect(views).toBeVisible();
-  const before = await views.textContent();
-  await page.reload();
-  await expect(views).toHaveText(before!);
+test("a post counts a visitor once", async ({ page }) => {
+  const visit = async () => {
+    const answer = page.waitForResponse("**/api/views/on-loops");
+    await page.goto("/writing/on-loops");
+    const { view_count: views } = await (await answer).json();
+    await expect(page.getByText(`14 February 2026 · 1 min read · ${views} view`)).toBeVisible();
+    return views;
+  };
+  // Another test can open the post between two visits, but not every time.
+  await expect(async () => expect(await visit()).toBe(await visit())).toPass();
+});
+
+test("a wide screen shows the headings of a post, and how far you are", async ({ page }) => {
+  await page.goto("/writing/first-program");
+  const outline = page.getByRole("navigation", { name: "In this text" });
+  await expect(outline.getByRole("link")).toHaveText(["The steps", "What is left to do"]);
+  await expect(outline.locator("[aria-current]")).toHaveCount(0);
+
+  await outline.getByRole("link", { name: "What is left to do" }).click();
+  await expect(page.getByRole("heading", { name: "What is left to do" })).toBeInViewport();
+  await page.mouse.wheel(0, 5_000);
+  await expect(outline.locator("[aria-current]")).toHaveText("What is left to do");
+
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(outline).toBeHidden();
 });
 
 test("the year page adds up what happened", async ({ page }) => {
@@ -97,28 +128,26 @@ test("a chart answers the mouse, the keyboard and people who prefer a table", as
   expect(width).toBeGreaterThan(400);
 });
 
-test("the ruler shows today, and any other day under the mouse", async ({ page }) => {
+test("the year grid shows today, and what happened on the day under the mouse", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-08-19T10:00:00"));
-  await page.goto("/");
-  const ruler = page.getByRole("link", { name: /See 2026/ });
-  await expect(ruler).toContainText("Day 231 of 365");
+  await page.goto("/2026");
+  const grid = page.getByRole("figure").first();
+  await expect(grid).toContainText("Day 231 of 365");
 
-  const { width } = (await ruler.boundingBox())!;
-  // 18 June is day 169.
-  await ruler.hover({ position: { x: (width * 168.5) / 365, y: 5 } });
-  await expect(ruler).toContainText("18 June. The engine");
-  await ruler.click();
-  await expect(page).toHaveURL("/2026");
+  // Two things happened on 18 June. It is the first such day of the year.
+  await grid.locator('[data-amount="2"]').first().hover();
+  await expect(grid).toContainText("18 June: The engine got its first user · Shipped The engine");
+  await grid.locator(".today").last().hover({ force: true });
+  await expect(grid).toContainText("19 August");
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect(grid).toContainText("Day 231 of 365");
 });
 
-test("the colour of the site follows the calendar", async ({ page }) => {
-  const hue = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--hue"));
-  await page.clock.setFixedTime(new Date("2026-01-01T10:00:00"));
+test("the site wears the colour from the profile", async ({ page }) => {
   await page.goto("/");
-  expect(await hue()).toBe("250");
-  await page.clock.setFixedTime(new Date("2026-07-02T10:00:00"));
-  await page.reload();
-  expect(await hue()).toBe("70");
+  const name = page.getByRole("link", { name: "The first program" });
+  await name.hover();
+  await expect(name).toHaveCSS("color", /^oklch\(0\.52 0\.13 152/);
 });
 
 test("the theme follows the system until somebody chooses", async ({ page }) => {

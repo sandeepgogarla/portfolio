@@ -17,7 +17,7 @@ export default function SignedInLayout({ children }: LayoutProps<"/admin">) {
     <div className="column flex min-h-dvh flex-col">
       <header className="pt-10">
         <Suspense fallback={<div className="h-16" />}>
-          <Nav items={pages} label="Admin" />
+          <Nav pages={pages} label="Admin" />
         </Suspense>
       </header>
       <main className="grow py-12">{children}</main>

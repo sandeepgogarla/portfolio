@@ -77,6 +77,8 @@ function Control({
       return <TextArea {...common} defaultValue={text} />;
     case "markdown":
       return <TextArea {...common} defaultValue={text} spellCheck className="min-h-96 font-mono text-sm" />;
+    case "lines":
+      return <TextArea {...common} defaultValue={Array.isArray(value) ? value.join("\n") : ""} />;
     case "tags":
       return <TextField {...common} defaultValue={Array.isArray(value) ? value.join(", ") : ""} />;
     case "date":

@@ -17,7 +17,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" onClick={toggle} className="needs-script link cursor-pointer">
+    <button type="button" onClick={toggle} className="needs-script plain-link cursor-pointer">
       <span className="dark:hidden">Switch to dark</span>
       <span className="hidden dark:inline">Switch to light</span>
     </button>

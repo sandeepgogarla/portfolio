@@ -60,7 +60,7 @@ test("a post goes from draft to published to deleted", async ({ admin: page }) =
   await expect(page).toHaveURL(address);
 
   // It is everywhere it should be.
-  await timesOn(page, address, "Stack them").toBe(1);
+  await timesOn(page, address, "Stack them neatly").toBe(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   await timesOn(page, "/writing", title).toBe(1);
   await timesOn(page, "/2025", title).toBe(1);

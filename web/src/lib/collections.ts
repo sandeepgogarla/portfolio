@@ -8,7 +8,7 @@ import { workKinds, workStatuses } from "./labels.ts";
 type Control<Value> = [Value] extends [boolean]
   ? { kind: "checkbox" }
   : [Value] extends [string[]]
-    ? { kind: "tags" }
+    ? { kind: "tags" | "lines" }
     : [number] extends [Value]
       ? { kind: "number" }
       : [string] extends [Value]
@@ -25,7 +25,7 @@ type Fields<Item> = { [Name in keyof Item]-?: Described<Item[Name]> };
 
 /** One field, once it no longer matters which item it belongs to. */
 export type Field = {
-  kind: "checkbox" | "tags" | "number" | "line" | "text" | "markdown" | "date" | "email" | "choice";
+  kind: "checkbox" | "tags" | "lines" | "number" | "line" | "text" | "markdown" | "date" | "email" | "choice";
   label: string;
   hint?: string;
   required?: boolean;
@@ -122,6 +122,11 @@ export const collections = {
       stack: { kind: "tags", label: "Made with", hint: "Separate them with commas." },
       url: { kind: "line", label: "Web address" },
       repo: { kind: "line", label: "Address of the code" },
+      logo: {
+        ...cover,
+        label: "Logo",
+        hint: "A small square picture, such as /logos/shop.png. Without one, the first letter is shown.",
+      },
       cover,
       cover_alt: coverAlt,
       body: { kind: "markdown", label: "The story", hint: "Written in Markdown." },
@@ -253,7 +258,7 @@ export const collections = {
   links: describe<Schemas["Link"]>({
     title: "Links",
     one: "link",
-    empty: "No links yet. They appear at the bottom of every page.",
+    empty: "No links yet. They appear as icons under your introduction.",
     fields: {
       label: { kind: "line", label: "Name", hint: "For example GitHub", required: true },
       url: { kind: "line", label: "Address", required: true },
@@ -271,15 +276,21 @@ export const isCollection = (name: string): name is CollectionName => Object.has
 
 export const profileFields = {
   name: { kind: "line", label: "Name", required: true },
-  handle: { kind: "line", label: "Handle", hint: "What people call you online." },
+  handle: { kind: "line", label: "Handle", hint: "Your name online. Only search engines see it." },
   role: { kind: "line", label: "What you do", hint: "For example Freelance web developer", required: true },
   location: { kind: "line", label: "Where you are" },
+  headline: {
+    kind: "line",
+    label: "Headline",
+    hint: "The big sentence at the top. Words between * are in colour. Without one, your name is there.",
+  },
   intro: {
     kind: "text",
     label: "Introduction",
     hint: "Links and bold text in Markdown work. An empty line starts a new paragraph.",
     required: true,
   },
+  story: { kind: "lines", label: "Your story", hint: "One line for each step. Links in Markdown work." },
   availability: {
     kind: "choice",
     label: "New work",
@@ -291,7 +302,20 @@ export const profileFields = {
   resume: { kind: "line", label: "Résumé", hint: "A file in web/public such as /resume.pdf, or a full address." },
   pronunciation: { kind: "line", label: "How to say your name" },
   pronunciation_audio: { kind: "line", label: "A recording of your name", hint: "For example /name.mp3" },
-  focus_year: { kind: "number", label: "Year on the ruler", required: true },
+  focus_year: { kind: "number", label: "Year your site counts", required: true },
+  accent: {
+    kind: "choice",
+    label: "Colour",
+    options: {
+      blue: "Blue",
+      violet: "Violet",
+      pink: "Pink",
+      red: "Red",
+      orange: "Orange",
+      green: "Green",
+      teal: "Teal",
+    },
+  },
   timezone: { kind: "line", label: "Time zone", hint: "For example Asia/Kolkata", required: true },
   is_sample: {
     kind: "checkbox",
@@ -314,10 +338,13 @@ const asSlug = (text: string) =>
 /** Turn what a form sent into what the API expects. The API checks the values. */
 export function readForm(fields: Record<string, Field>, form: FormData): Item {
   const text = (name: string) => String(form.get(name) ?? "").trim();
+  const list = (name: string, separator: string) =>
+    text(name).split(separator).map((part) => part.trim()).filter(Boolean);
   const entries = Object.entries(fields).map(([name, { kind, empty }]): [string, unknown] => {
     const value = text(name);
     if (kind === "checkbox") return [name, form.has(name)];
-    if (kind === "tags") return [name, value.split(",").map((tag) => tag.trim()).filter(Boolean)];
+    if (kind === "tags") return [name, list(name, ",")];
+    if (kind === "lines") return [name, list(name, "\n")];
     // JSON leaves out "undefined", so the API uses its own default or says that it needs a value.
     if (kind === "number") return [name, value === "" ? undefined : value];
     if (value === "" && (kind === "date" || empty === "null")) return [name, null];

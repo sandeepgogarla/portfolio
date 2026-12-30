@@ -39,7 +39,7 @@ from .models import (
     Testimonial,
     Work,
 )
-from .yaml_text import Default, Settings
+from .yaml_text import Default, Lines, Settings
 
 HEADER = "# Every setting in this file is explained in content/README.md\n\n"
 
@@ -85,7 +85,10 @@ class _Reader:
         except yaml.YAMLError as exc:
             mark = getattr(exc, "problem_mark", None)
             problem = str(getattr(exc, "problem", ""))
-            message = "This is not valid YAML. If the text contains a colon or a #, put quotes around it."
+            message = (
+                "This is not valid YAML. If the text contains a colon or a #, or starts with a symbol "
+                "such as * or [, put quotes around it."
+            )
             if problem.endswith("appears twice"):
                 message = f"{problem}."
             self.problem(file, f"line {mark.line + first_line}" if mark else "", message)
@@ -105,7 +108,8 @@ class _Reader:
             return model.model_validate(data)
         except ValidationError as exc:
             for error in exc.errors():
-                path = [where, *(str(part) for part in error["loc"])]
+                loc = (part + 1 if isinstance(part, int) else part for part in error["loc"])
+                path = [where, *map(str, loc)]
                 self.problem(file, " › ".join(filter(None, path)), explain(error))
             return None
 
@@ -225,6 +229,8 @@ def read(folder: Path, public: Path | None = None) -> Content:
 
         for name in ("photo", "resume", "pronunciation_audio"):
             check(file, name, getattr(profile, name, ""))
+        for item in work:
+            check(folder / "work" / f"{item.slug}.md", "logo", item.logo)
         for section, pages in (("work", work), ("writing", posts)):
             for page in pages:
                 check(folder / section / f"{page.slug}.md", "cover", page.cover)
@@ -281,8 +287,12 @@ def _settings(item: Editable, *, skip: Sequence[str] = ("position",)) -> Setting
     settings: Settings = {}
     for name, field in type(item).model_fields.items():
         value = getattr(item, name)
-        if name not in skip:
-            settings[name] = value if field.is_required() or value != field.get_default() else Default(value)
+        if name in skip:
+            continue
+        if not field.is_required() and value == field.get_default():
+            settings[name] = Default(value)
+        else:
+            settings[name] = Lines(value) if name == "story" else value
     return settings
 
 

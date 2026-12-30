@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { Logo } from "@/components/logo";
 import { Picture } from "@/components/picture";
 import { Prose } from "@/components/prose";
 import { PageTitle } from "@/components/section";
@@ -32,12 +33,16 @@ export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]
   const { profile } = await getSite();
 
   return (
-    <article>
-      <PageTitle>{work.title}</PageTitle>
-      {work.outcome && <p className="mt-4 text-lg leading-relaxed">{work.outcome}</p>}
-      <p className="mt-3 text-muted">{work.summary}</p>
+    <article className="[--column:41rem]">
+      {work.logo && (
+        <div className="mb-4">
+          <Logo src={work.logo} name={work.title} />
+        </div>
+      )}
+      <PageTitle note={work.summary}>{work.title}</PageTitle>
+      {work.outcome && <p className="mt-5 text-lg">{work.outcome}</p>}
       {(work.url || work.repo) && (
-        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           {work.url && (
             <a href={work.url} className="button">
               Visit {work.title}
@@ -55,19 +60,19 @@ export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]
           <Picture src={work.cover} alt={work.cover_alt} cover />
         </div>
       )}
-      <dl className="mt-10 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1 border-y border-faint py-4">
+      <dl className="card mt-10 grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 px-5 py-4 text-[0.9375rem]">
         <Fact name="Status">{status(work)}</Fact>
         {work.client && <Fact name="Client">{work.client}</Fact>}
         {work.role && <Fact name="My part">{work.role}</Fact>}
         {work.stack.length > 0 && <Fact name="Made with">{inWords(work.stack)}</Fact>}
       </dl>
       {work.body && (
-        <div className="mt-10">
+        <div className="mt-10 text-lg leading-[1.75]">
           <Prose>{work.body}</Prose>
         </div>
       )}
       {profile.availability !== "closed" && (
-        <p className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-faint pt-6">
+        <p className="card mt-16 flex flex-wrap items-center justify-between gap-4 p-5 font-medium">
           Need something like this?
           <Link href="/hire" className="button">
             Hire me

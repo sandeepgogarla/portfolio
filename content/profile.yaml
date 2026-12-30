@@ -15,11 +15,24 @@ pronunciation_audio:      # /name.mp3, a recording you put in web/public
 photo:                    # /me.jpg, a picture you put in web/public
 resume:                   # /resume.pdf, a file you put in web/public
 
-# One or two short paragraphs. Keep an empty line between them.
-intro: |
-  I build websites and the software behind them, and I take on freelance work.
+# The big sentence at the top of the home page. Words between * are in colour.
+# Leave it empty to show your name there instead.
+headline: I build *websites* and *web apps*.
 
-  In 2027 I am counting everything I ship in public, so you can see how I work before you hire me.
+# One or two sentences below it.
+intro: |
+  I make websites and the software behind them, and I take on freelance work. In [2027](/2027) I am
+  counting everything I ship, so you can see how I work before you hire me.
+
+# Your story, one line for each step. Links look like this: [the words](https://example.com)
+# Put quotes around a line that starts with a link or has a colon in it.
+story:
+  - Building [this website](/work/this-website) with Next.js, Python and Postgres.
+  - Writing down [how it works](/writing/how-this-site-works).
+  - Taking on [freelance projects](/hire), from the first sketch to launch day.
+  # - Grew up in ...
+  # - Learned to code by making ...
+  # - "[My first product](https://example.com) had 300 users after a month."
 
 email: you@example.com
 availability: open        # open, limited or closed
@@ -28,7 +41,10 @@ availability_note: Taking on freelance projects for 2027
 # The year your site counts. Change it every January; the old year stays online.
 focus_year: 2027
 
-# Shown at the bottom of every page, in this order.
+# The colour of links, buttons and the words between * above.
+accent: blue              # blue, violet, pink, red, orange, green or teal
+
+# Shown as icons under your introduction, in this order. Known sites get their own icon.
 links:
   - label: GitHub
     url: https://github.com/sandeepgogarla

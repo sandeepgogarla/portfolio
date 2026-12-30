@@ -30,19 +30,19 @@ export default async function HirePage() {
   return (
     <>
       <PageTitle>Hire me</PageTitle>
-      <p className="mt-4 text-lg leading-relaxed">{availabilityNote(profile)}.</p>
+      <p className="mt-3 text-lg">{availabilityNote(profile)}.</p>
       {!isLooking && <p className="mt-2">For anything else, write to {email}.</p>}
 
       {isLooking && services.length > 0 && (
         <Section title="What I do">
-          <ul className="grid gap-y-5">
+          <ul className="divide-y divide-faint">
             {services.map(({ title, description, price }) => (
-              <li key={title}>
+              <li key={title} className="py-4 first:pt-0">
                 <p className="flex flex-wrap items-baseline justify-between gap-x-6">
-                  <span className="font-medium">{title}</span>
-                  {price && <span className="text-muted">{price}</span>}
+                  <span className="font-semibold">{title}</span>
+                  {price && <span className="text-sm text-muted">{price}</span>}
                 </p>
-                {description && <p className="text-muted">{description}</p>}
+                {description && <p className="mt-0.5 text-muted">{description}</p>}
               </li>
             ))}
           </ul>
@@ -51,12 +51,12 @@ export default async function HirePage() {
 
       {testimonials.length > 0 && (
         <Section title="What clients say">
-          <ul className="grid gap-y-8">
+          <ul className="grid gap-4">
             {testimonials.map(({ quote, author, role, url }) => (
-              <li key={`${author}${quote}`}>
+              <li key={`${author}${quote}`} className="card p-5">
                 <figure>
                   <blockquote className="whitespace-pre-line">{quote}</blockquote>
-                  <figcaption className="mt-1.5 text-muted">
+                  <figcaption className="mt-2 text-[0.9375rem] text-muted">
                     {url ? <SmartLink href={url}>{author}</SmartLink> : author}
                     {role && `, ${role}`}
                   </figcaption>

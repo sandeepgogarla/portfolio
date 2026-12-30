@@ -5,61 +5,60 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
+import { accents } from "./accents";
 import { hex } from "./color";
 import { getSite } from "./content";
-import { formatDate } from "./format";
-import { type Day, dayFromNumber, dayOfYear, daysIn, hueOf, yearOf } from "./year";
+import { highlighted } from "./format";
+import { type Day, dayFromNumber, daysIn, placeOf, weeksIn, yearOf } from "./year";
 
-const WIDTH = 1200;
-const HEIGHT = 630;
+const font = (weight: string) => readFile(join(process.cwd(), `src/assets/HankenGrotesk-${weight}.ttf`));
+const [medium, bold] = await Promise.all([font("Medium"), font("Bold")]);
 
-const regular = await readFile(join(process.cwd(), "src/assets/Geist-Regular.ttf"));
-const semiBold = await readFile(join(process.cwd(), "src/assets/Geist-SemiBold.ttf"));
+const fonts = [
+  { name: "Hanken Grotesk", data: medium, weight: 500 as const },
+  { name: "Hanken Grotesk", data: bold, weight: 700 as const },
+];
 
-const place = (day: Day) => ((dayOfYear(day) - 0.5) / daysIn(yearOf(day))) * WIDTH;
+export const size = { width: 1200, height: 630 };
+const PADDING = 68;
 
-/** The year along the top edge, like on the site, with the light falling from one day. */
-function background(year: number, from: Day, marks: Set<Day>) {
-  const ticks = Array.from({ length: daysIn(year) }, (_, index) => {
+// The same colours as in globals.css, for something that does not know CSS.
+const paper = hex(0.988, 0.003, 107);
+const ink = hex(0.21, 0.012, 264);
+const muted = hex(0.53, 0.02, 264);
+const empty = hex(0.905, 0.004, 107);
+
+/** The year as a grid, like on the site. */
+function grid(year: number, days: Set<Day>, color: string) {
+  const squares = Array.from({ length: daysIn(year) }, (_, index) => {
     const day = dayFromNumber(year, index + 1);
-    const isMark = marks.has(day);
-    const length = isMark ? 72 : day.endsWith("-01") ? 44 : 26;
-    const color = isMark ? hex(0.6, 0.15, hueOf(day)) : hex(0.72, 0.11, hueOf(day));
-    return `<path d="M${place(day)} 0V${length}" stroke="${color}" stroke-width="${isMark ? 6 : 1.5}"/>`;
+    const { week, weekday } = placeOf(day);
+    const fill = days.has(day) ? color : empty;
+    return `<rect x="${week}" y="${weekday}" width="0.78" height="0.78" rx="0.2" fill="${fill}"/>`;
   });
-  const wash = hex(0.92, 0.07, hueOf(from));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
-    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
-      gradientTransform="translate(${place(from)} -130) scale(1000 560)">
-      <stop stop-color="${wash}"/><stop offset="1" stop-color="${wash}" stop-opacity="0"/>
-    </radialGradient>
-    <rect width="${WIDTH}" height="${HEIGHT}" fill="#fff"/>
-    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#glow)"/>
-    ${ticks.join("")}
-  </svg>`;
+  const view = `0 0 ${weeksIn(year) - 0.22} 6.78`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}">${squares.join("")}</svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-/** What people see when somebody shares a link. */
+/** What people see when somebody shares a link. Words between stars in the title are in colour. */
 export async function socialImage({
   title,
   text,
-  day,
-  marks = [],
+  year,
+  days = [],
 }: {
   title: string;
   text: string;
-  /** The day this came out. The picture then points at it. */
-  day?: Day | null;
+  year?: number;
   /** Days on which something happened. */
-  marks?: Day[];
+  days?: Day[];
 }) {
   const { profile } = await getSite();
-  const year = day ? yearOf(day) : profile.focus_year;
-  const from = day ?? `${year}-01-01`;
-  const ink = hex(0.22, 0.015, hueOf(from));
-  const muted = hex(0.49, 0.015, hueOf(from));
-  const isLate = place(from) > WIDTH / 2;
+  const { hue, chroma } = accents[profile.accent];
+  const shownYear = year ?? profile.focus_year;
+  const width = size.width - 2 * PADDING;
+  const fontSize = title.length > 90 ? 54 : title.length > 48 ? 66 : title.length > 18 ? 88 : 120;
 
   return new ImageResponse(
     <div
@@ -69,61 +68,98 @@ export async function socialImage({
         justifyContent: "space-between",
         width: "100%",
         height: "100%",
-        padding: "210px 80px 68px",
+        padding: PADDING,
+        background: paper,
         color: ink,
-        fontFamily: "Geist",
+        fontFamily: "Hanken Grotesk",
+        fontWeight: 500,
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img
-        src={background(year, from, new Set(marks))}
-        width={WIDTH}
-        height={HEIGHT}
-        style={{ position: "absolute", top: 0, left: 0 }}
-      />
-      {day && (
-        <div style={{ position: "absolute", top: 0, left: place(day) - 3, width: 6, height: 104, background: ink }} />
-      )}
-      {day && (
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ color: muted, fontSize: 34 }}>{profile.name}</div>
         <div
           style={{
-            position: "absolute",
-            top: 66,
-            ...(isLate ? { right: WIDTH - place(day) + 18 } : { left: place(day) + 18 }),
-            fontSize: 30,
+            display: "flex",
+            flexWrap: "wrap",
+            columnGap: "0.24em",
+            marginTop: 14,
+            fontSize,
+            fontWeight: 700,
+            letterSpacing: "-0.03em",
+            lineHeight: 1.06,
           }}
         >
-          {formatDate(day)}
+          {wordsOf(title).map((parts, index) => (
+            <div key={index} style={{ display: "flex" }}>
+              {parts.map(({ text, isBright }, index) => (
+                <div key={index} style={{ color: isBright ? hex(0.56, chroma, hue) : ink }}>
+                  {text}
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
-      )}
-      <div style={{ display: "flex", flexDirection: "column" }}>
         <div
           style={{
             display: "block",
-            lineClamp: 2,
-            fontSize: title.length > 24 ? 84 : 124,
-            fontWeight: 600,
-            letterSpacing: "-0.035em",
-            lineHeight: 1.04,
+            lineClamp: title.length > 48 ? 1 : 2,
+            marginTop: 20,
+            color: muted,
+            fontSize: 34,
+            lineHeight: 1.35,
           }}
-        >
-          {title}
-        </div>
-        <div
-          style={{ display: "block", lineClamp: 2, marginTop: 26, color: muted, fontSize: 38, lineHeight: 1.35 }}
         >
           {text}
         </div>
       </div>
-      {title !== profile.name && <div style={{ fontSize: 34, fontWeight: 600 }}>{profile.name}</div>}
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+      <img
+        src={grid(shownYear, new Set(days), hex(0.56, chroma, hue))}
+        width={width}
+        height={(width * 6.78) / (weeksIn(shownYear) - 0.22)}
+      />
     </div>,
-    {
-      width: WIDTH,
-      height: HEIGHT,
-      fonts: [
-        { name: "Geist", data: regular, weight: 400 },
-        { name: "Geist", data: semiBold, weight: 600 },
-      ],
-    },
+    { ...size, fonts },
   );
 }
+
+/** The words of a title, so that they can wrap. A word has parts if only some of it is in colour. */
+function wordsOf(title: string) {
+  const words: { text: string; isBright: boolean }[][] = [[]];
+  for (const [index, part] of highlighted(title).entries()) {
+    for (const [position, text] of part.split(/\s+/).entries()) {
+      if (position > 0) words.push([]);
+      if (text) words.at(-1)!.push({ text, isBright: index % 2 === 1 });
+    }
+  }
+  return words.filter((word) => word.length > 0);
+}
+
+/** The first letter of your name, in the colour of the site. */
+export async function letterIcon({ side, round }: { side: number; round: boolean }) {
+  const { profile } = await getSite();
+  const { hue, chroma } = accents[profile.accent];
+  return new ImageResponse(
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "100%",
+        height: "100%",
+        borderRadius: round ? side * 0.24 : 0,
+        background: hex(0.52, chroma, hue),
+        color: "#fff",
+        fontFamily: "Hanken Grotesk",
+        fontSize: side * 0.68,
+        fontWeight: 700,
+      }}
+    >
+      {[...profile.name][0]?.toUpperCase()}
+    </div>,
+    { width: side, height: side, fonts },
+  );
+}
+
+/** The year and the day a page belongs to. */
+export const at = (day: Day | null | undefined) => (day ? { year: yearOf(day), days: [day] } : {});

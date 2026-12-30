@@ -1,3 +1,3 @@
 "use client";
 
-export { default } from "@/app/(site)/error";
+export { PageError as default } from "@/components/page-error";

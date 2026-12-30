@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { firstParagraph, formatAmount, formatDate, inWords, plural } from "./format.ts";
+import {
+  firstParagraph,
+  formatAmount,
+  formatDate,
+  highlighted,
+  inWords,
+  plainText,
+  plural,
+  readingTime,
+} from "./format.ts";
 import { summarize } from "./summary.ts";
 
 test("numbers look the way people write them", () => {
@@ -32,6 +41,19 @@ test("a description has no Markdown in it", () => {
   const intro = "I build **small** things, [some of them](/work) with `code`.\nStill the first.\n\nThe second.";
   assert.equal(firstParagraph(intro), "I build small things, some of them with code. Still the first.");
   assert.equal(firstParagraph("![A photo](/me.jpg) And text"), "A photo And text");
+});
+
+test("a headline has every second part in colour", () => {
+  const headline = "I build *websites* and _web apps_.";
+  assert.deepEqual(highlighted(headline), ["I build ", "websites", " and ", "web apps", "."]);
+  assert.equal(plainText(headline), "I build websites and web apps.");
+  assert.deepEqual(highlighted("2 * 3 is 6"), ["2 * 3 is 6"]);
+  assert.deepEqual(highlighted("*Websites* that sell"), ["", "Websites", " that sell"]);
+});
+
+test("reading takes at least a minute", () => {
+  assert.equal(readingTime("Short."), "1 min read");
+  assert.equal(readingTime("word ".repeat(1100)), "5 min read");
 });
 
 test("a year in one sentence", () => {
