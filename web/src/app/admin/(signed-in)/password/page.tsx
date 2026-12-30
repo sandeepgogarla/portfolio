@@ -5,6 +5,7 @@ import { PageTitle } from "@/components/section";
 import { readAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Change password" };
+export const instant = false; // `loading.tsx` one folder up covers the way here.
 
 export default async function PasswordPage() {
   await readAdmin("/session");

@@ -31,7 +31,8 @@ the admin instead.
 Both work, and they stay in step:
 
 - Changed something in the files? Run `npm run content`.
-- Changed something at `/admin`? Run `npm run content:pull` to copy it into the files.
+- Changed something at `/admin`? Run `npm run content:pull` to copy it into the files. Your comments and the
+  order of your settings stay.
 
 If you changed the same thing in the admin and then run `npm run content`, it stops and asks which version
 you want. Nothing gets lost by accident.

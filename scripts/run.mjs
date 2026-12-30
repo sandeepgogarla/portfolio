@@ -4,6 +4,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -13,7 +14,6 @@ const root = join(import.meta.dirname, "..");
 const api = join(root, "api");
 const web = join(root, "web");
 const envFile = join(root, ".env");
-const API_PORT = "8000";
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -111,14 +111,28 @@ async function setup() {
 
 // ─── Development ─────────────────────────────────────────────────────────────────
 
-function dev() {
+/** Port 8000 for the API, or any free one if another program has that. */
+async function freePort() {
+  const claim = (port) =>
+    new Promise((resolve, reject) => {
+      const server = createServer().once("error", reject);
+      server.listen(port, "127.0.0.1", () => {
+        const { port: claimed } = server.address();
+        server.close(() => resolve(String(claimed)));
+      });
+    });
+  return claim(8000).catch(() => claim(0));
+}
+
+async function dev() {
   requireUv();
-  const env = { ...settings(), API_URL: `http://127.0.0.1:${API_PORT}` };
+  const port = await freePort();
+  const env = { ...settings(), API_URL: `http://127.0.0.1:${port}` };
   if (!env.API_SECRET) throw new Stop("There is no API_SECRET yet. Run `npm run setup` first.");
   const processes = [
     spawn(
       "uv",
-      ["run", "uvicorn", "app.main:app", "--reload", "--reload-dir", "app", "--port", API_PORT],
+      ["run", "uvicorn", "app.main:app", "--reload", "--reload-dir", "app", "--port", port],
       { cwd: api, env, stdio: "inherit" },
     ),
     spawn(process.execPath, [join(web, "node_modules", "next", "dist", "bin", "next"), "dev", ...args], {

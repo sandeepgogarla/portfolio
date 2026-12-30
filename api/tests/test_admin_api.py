@@ -96,6 +96,11 @@ def test_guessing_passwords_gets_slow_even_from_many_places(admin: Api) -> None:
     assert attempt(PASSWORD, "5.5.5.5") == 429
 
 
+def test_signing_in_often_is_fine(admin: Api) -> None:
+    body = {"password": PASSWORD}
+    assert [admin("POST", "/v1/admin/session", json=body).status_code for _ in range(7)] == [201] * 7
+
+
 @pytest.mark.parametrize("change", ["expires_at = now()", "last_seen_at = now() - interval '8 days'"])
 def test_old_sessions_stop_working(admin: Api, change: str) -> None:
     assert admin("GET", "/v1/admin/session").status_code == 200

@@ -111,6 +111,15 @@ def test_views_never_store_an_address_and_drafts_cannot_be_counted(api: Api) -> 
 # ─── Guestbook ───────────────────────────────────────────────────────────────────
 
 
+def test_a_line_break_counts_once(api: Api) -> None:
+    """The browser counts one character and sends two."""
+    message = "Hello\r\n" + "x" * 274
+    body = {"request_id": str(uuid4()), "name": "Grace", "message": message}
+    assert len(message) == 281
+    assert api("POST", "/v1/guestbook", json=body).status_code == 201
+    assert stored("select message from guestbook_entries") == message.replace("\r\n", "\n")
+
+
 def test_a_message_waits_for_approval_and_arrives_once(api: Api) -> None:
     body = {"request_id": str(uuid4()), "name": " Grace ", "message": "Lovely site"}
     assert api("POST", "/v1/guestbook", json=body).status_code == 201

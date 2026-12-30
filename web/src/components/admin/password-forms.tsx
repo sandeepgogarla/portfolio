@@ -6,9 +6,12 @@ import { FormError, SubmitButton, TextField } from "../form";
 import { DoneNote } from "./done-note";
 import { useSend } from "./use-send";
 
-/** Next.js keeps this page in the background. The password should not stay there with it. */
+/**
+ * Next.js keeps this page in the background. The password should not stay there with it. During development
+ * React also rehearses leaving, and then the form is still there a moment later.
+ */
 function emptyOnLeaving(form: HTMLFormElement) {
-  return () => form.reset();
+  return () => queueMicrotask(() => form.checkVisibility() || form.reset());
 }
 
 export function SignInForm() {

@@ -12,7 +12,15 @@ from typing import Annotated, Literal, Self
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 # ─── Building blocks ─────────────────────────────────────────────────────────────
 
@@ -55,15 +63,21 @@ def _timezone(value: str) -> str:
     return value
 
 
+def _single_line_breaks(value: object) -> object:
+    return value.replace("\r\n", "\n") if isinstance(value, str) else value
+
+
 def _tags(values: list[str]) -> list[str]:
     return list(dict.fromkeys(values))
 
 
 Line = Annotated[str, StringConstraints(min_length=1, max_length=200)]
 OptionalLine = Annotated[str, StringConstraints(max_length=200)]
-Text = Annotated[str, StringConstraints(min_length=1, max_length=2_000)]
-OptionalText = Annotated[str, StringConstraints(max_length=2_000)]
-Markdown = Annotated[str, StringConstraints(max_length=200_000)]
+# Browsers send a line break as two characters. Files and people count it as one.
+LineBreaks = BeforeValidator(_single_line_breaks)
+Text = Annotated[str, StringConstraints(min_length=1, max_length=2_000), LineBreaks]
+OptionalText = Annotated[str, StringConstraints(max_length=2_000), LineBreaks]
+Markdown = Annotated[str, StringConstraints(max_length=200_000), LineBreaks]
 Affix = Annotated[str, Field(max_length=12)]  # "$" before a number, "%" after it
 Email = Annotated[str, StringConstraints(max_length=254), AfterValidator(_email)]
 WebAddress = Annotated[str, StringConstraints(max_length=2_000), AfterValidator(_web_address)]
@@ -424,14 +438,14 @@ class LeadIn(Visitor):
     email: Email
     need: Annotated[str, StringConstraints(max_length=120)] = ""
     budget: Budget = ""
-    message: Annotated[str, StringConstraints(min_length=1, max_length=5_000)]
+    message: Annotated[str, StringConstraints(min_length=1, max_length=5_000), LineBreaks]
     came_from: Annotated[str, StringConstraints(max_length=300)] = ""
 
 
 class GuestbookIn(Visitor):
     request_id: UUID
     name: Annotated[str, StringConstraints(min_length=1, max_length=60)]
-    message: Annotated[str, StringConstraints(min_length=1, max_length=280)]
+    message: Annotated[str, StringConstraints(min_length=1, max_length=280), LineBreaks]
 
 
 class Views(BaseModel):

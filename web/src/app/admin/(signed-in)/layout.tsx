@@ -20,17 +20,7 @@ export default function SignedInLayout({ children }: LayoutProps<"/admin">) {
           <Nav items={pages} label="Admin" />
         </Suspense>
       </header>
-      <main className="grow py-12">
-        <Suspense
-          fallback={
-            <p role="status" className="text-muted">
-              Loading
-            </p>
-          }
-        >
-          {children}
-        </Suspense>
-      </main>
+      <main className="grow py-12">{children}</main>
       <footer className="flex flex-wrap items-baseline gap-x-5 gap-y-1 pt-6 pb-10 text-[0.9375rem] text-muted">
         <Link href="/" className="link">
           See the site

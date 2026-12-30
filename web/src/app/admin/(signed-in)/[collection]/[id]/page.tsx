@@ -13,6 +13,8 @@ import { readAdmin } from "@/lib/session";
 
 type Props = PageProps<"/admin/[collection]/[id]">;
 
+export const instant = false; // `loading.tsx` one folder up covers the way here.
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { collection: name } = await params;
   return isCollection(name) ? { title: `Change a ${collections[name].one}` } : {};

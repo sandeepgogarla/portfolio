@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, ValidationError
 from .. import limits, logs, store
 from ..db import transaction
 from ..errors import ApiError, not_found
-from ..models import Amount, Budget, Editable, GuestbookStatus, LeadStatus, Profile
+from ..models import Amount, Budget, Editable, GuestbookStatus, LeadStatus, LineBreaks, Profile
 from ..security import (
     close_session,
     open_session,
@@ -76,6 +76,9 @@ def _check_password(password: str, address: str) -> None:
             "That password is not right.",
             fields={"password": "That password is not right."},
         )
+    # Only wrong guesses should add up.
+    with transaction() as conn:
+        conn.execute("delete from rate_limits where bucket = %s", [f"signin:{who}"])
 
 
 @sign_in_router.post("/session", status_code=201)
@@ -175,7 +178,7 @@ class Lead(BaseModel):
 
 class LeadPatch(BaseModel):
     status: LeadStatus
-    notes: Annotated[str, Field(max_length=5_000)] = ""
+    notes: Annotated[str, Field(max_length=5_000), LineBreaks] = ""
 
 
 class Signature(BaseModel):

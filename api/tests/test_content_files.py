@@ -1,3 +1,4 @@
+import random
 import re
 import shutil
 from datetime import date
@@ -6,14 +7,16 @@ from pathlib import Path
 
 import pytest
 
+from app import content_files
 from app.config import ROOT
-from app.content_files import ContentProblems, compare, read, render, write
+from app.content_files import ContentProblems, compare, read, write
 from app.models import (
     Content,
     Goal,
     Link,
     LogEntry,
     Metric,
+    MetricPoint,
     Post,
     Profile,
     Service,
@@ -226,6 +229,166 @@ def test_goals_keep_their_order_inside_each_year(tmp_path: Path) -> None:
     assert [goal.title for goal in read(folder).goals] == ["B", "A", "Old A", "Old B"]
 
 
+def test_only_what_differs_changes_in_your_files(folder: Path) -> None:
+    (folder / "profile.yaml").write_text(
+        """\
+# About me
+name: Ada Lovelace
+role: "Developer"     # quoted, for some reason
+location:             # Lisbon, Portugal
+intro: |
+  I build things.
+
+  And I count them.
+email:   you@example.com
+focus_year: 2027
+links:
+  # The important one
+  - label: GitHub
+    url: https://github.com/ada
+  - {label: Blog, url: https://ada.dev}   # soon
+  # - label: X
+testimonials:
+  # - quote: What they said
+"""
+    )
+    (folder / "log.yaml").write_text(
+        """\
+# Newest first
+
+- day: 2027-01-02
+  title: Started building
+
+# A good day
+- day: 2027-01-01
+  title: Bought a domain  # finally
+"""
+    )
+    content = read(folder)
+    content.profile.role = "Engineer"
+    content.profile.location = "London, on the Thames"
+    content.profile.intro = "One line."
+    content.profile.handle = "ada"
+    content.links = [Link(label="Mail", url="mailto:ada@ada.dev"), content.links[1], content.links[0]]
+    content.links[1].url = "https://blog.ada.dev"
+    for position, link in enumerate(content.links):
+        link.position = position
+    content.testimonials = [Testimonial(quote="Fast.", author="Grace")]
+    content.log_entries[1].title = "Bought two domains"
+    content.log_entries.append(LogEntry(day=date(2027, 1, 3), title="First customer"))
+    write(folder, compare(folder, content))
+    assert (folder / "profile.yaml").read_text() == (
+        """\
+# About me
+name: Ada Lovelace
+handle: ada
+role: Engineer        # quoted, for some reason
+location: London, on the Thames  # Lisbon, Portugal
+intro: One line.
+email:   you@example.com
+focus_year: 2027
+links:
+  # The important one
+  - label: Mail
+    url: mailto:ada@ada.dev
+  - label: Blog
+    url: https://blog.ada.dev
+  - label: GitHub
+    url: https://github.com/ada
+  # - label: X
+testimonials:
+  - quote: Fast.
+    author: Grace
+  # - quote: What they said
+"""
+    )
+    assert (folder / "log.yaml").read_text() == (
+        """\
+# Newest first
+
+- day: 2027-01-03
+  title: First customer
+
+- day: 2027-01-02
+  title: Started building
+
+# A good day
+- day: 2027-01-01
+  title: Bought two domains  # finally
+"""
+    )
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_any_edit_in_the_admin_fits_into_the_files_you_have(
+    folder: Path, monkeypatch: pytest.MonkeyPatch, seed: int
+) -> None:
+    dice = random.Random(seed)
+
+    def words() -> str:
+        return " ".join(dice.choice(AWKWARD).split())[:80].strip()
+
+    def shuffled[T: Link | Service | Goal | Metric](items: list[T], *new: T) -> list[T]:
+        kept = [item for item in [*items, *new] if dice.random() < 0.8]
+        dice.shuffle(kept)
+        return [item.model_copy(update={"position": index}) for index, item in enumerate(kept)]
+
+    content = read(folder)
+    for name in ("name", "role", "location", "handle", "availability_note"):
+        if dice.random() < 0.5:
+            setattr(content.profile, name, words())
+    content.profile.intro = dice.choice(AWKWARD).strip()
+    content.profile.is_sample = dice.random() < 0.5
+    content.links = shuffled(content.links, Link(label="Mail", url="mailto:a@b.co"))
+    content.services = shuffled(
+        content.services, Service(title="New", description=dice.choice(AWKWARD).strip())
+    )
+    content.testimonials = [Testimonial(quote=words(), author=words())] if dice.random() < 0.5 else []
+    content.metrics = shuffled(content.metrics, Metric(slug="stars", label=words(), is_public=False))
+    slugs = [metric.slug for metric in content.metrics]
+    content.metric_points = [
+        MetricPoint(metric=slug, day=date(2027, 1, day), value=Decimal(dice.randint(-900, 900)) / 4)
+        for slug in slugs
+        for day in range(1, dice.randint(1, 5))
+    ]
+    goals = [goal for goal in content.goals if goal.metric is None or goal.metric in slugs]
+    content.goals = content_files.in_order(
+        shuffled(goals, Goal(year=2026, title=words(), target=Decimal("0.5")))
+    )
+    for entry in content.log_entries:
+        entry.is_public = dice.random() < 0.5
+    content.log_entries.append(LogEntry(day=date(2027, 1, dice.randint(1, 28)), title=words()))
+    for page in [*content.work, *content.posts]:
+        page.title, page.body = words(), dice.choice([page.body, f"New\n\n---\n\n{words()}"])
+    content.work[0].stack = dice.choice([[], ["Python"], ["A, B", "C: D", "# E"]])
+
+    # Writing a file anew is the way out when a change does not fit. It should not be needed here.
+    monkeypatch.setattr(content_files, "_new_text", None)
+    changes = compare(folder, content)
+    write(folder, changes)
+    assert not compare(folder, content)
+    monkeypatch.undo()
+    by_day = content.model_copy(
+        update={"log_entries": sorted(content.log_entries, key=lambda e: (-e.day.toordinal(), e.title))}
+    )
+    assert read(folder).model_dump(exclude={"log_entries"}) == by_day.model_dump(exclude={"log_entries"})
+
+
+def test_files_that_refer_to_themselves_are_written_anew(folder: Path) -> None:
+    change(folder / "profile.yaml", "role: Developer", "role: &what Developer")
+    change(folder / "profile.yaml", "availability_note: Taking on work", "availability_note: *what")
+    (folder / "log.yaml").write_text(
+        "- {day: 2027-01-01, title: &it One}\n- day: 2027-01-02\n  title: *it\n  url: /work\n"
+    )
+    content = read(folder)
+    assert content.profile.availability_note == "Developer"
+    content.profile.role = "Engineer"
+    content.log_entries[1].url = "/writing"
+    write(folder, compare(folder, content))
+    assert not compare(folder, content)
+    assert read(folder).profile == content.profile
+
+
 def test_rewriting_keeps_untouched_files_and_opening_comments(folder: Path) -> None:
     content = read(folder)
     before = {file: file.read_text() for file in folder.glob("**/*") if file.is_file()}
@@ -246,5 +409,6 @@ def test_rewriting_keeps_untouched_files_and_opening_comments(folder: Path) -> N
     assert {file: file.read_text() for file in unchanged} == unchanged
 
 
-def test_rendering_the_template_needs_no_quotes_or_tags(folder: Path) -> None:
-    assert not [text for text in render(read(folder)).values() if "!!" in text]
+def test_new_files_need_no_tags(folder: Path, tmp_path: Path) -> None:
+    files = compare(tmp_path / "empty", read(folder)).write
+    assert not [text for text in files.values() if "!!" in text]

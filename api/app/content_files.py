@@ -10,18 +10,20 @@
 Reading reports every problem it finds at once, in words, with the file and setting it belongs to.
 """
 
+import shutil
 from collections import Counter
-from collections.abc import Callable, Hashable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from itertools import takewhile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import yaml
 from pydantic import ValidationError
 
+from . import yaml_text
 from .errors import explain
 from .models import (
     Content,
@@ -37,6 +39,7 @@ from .models import (
     Testimonial,
     Work,
 )
+from .yaml_text import Default, Settings
 
 HEADER = "# Every setting in this file is explained in content/README.md\n\n"
 
@@ -52,40 +55,6 @@ class ContentProblems(Exception):
     def __init__(self, problems: list[Problem]) -> None:
         super().__init__(f"{len(problems)} problems in content/")
         self.problems = problems
-
-
-# ─── YAML without the surprises ──────────────────────────────────────────────────
-
-_NULL = "tag:yaml.org,2002:null"
-
-
-class _Loader(yaml.SafeLoader):
-    """Reads plain values as text and leaves the types to the models.
-
-    YAML's own guesses turn `no` into false, `1:30` into 90 and `1.10` into 1.1. The only guess kept is
-    that an empty value means "not set". A setting written twice is an error instead of a silent win.
-    """
-
-    yaml_implicit_resolvers = {  # noqa: RUF012 - the parent class declares it this way
-        first: [(tag, pattern) for tag, pattern in resolvers if tag == _NULL]
-        for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
-    }
-
-
-def _mapping(loader: _Loader, node: yaml.MappingNode) -> dict[Hashable, Any]:
-    result: dict[Hashable, Any] = {}
-    for key_node, value_node in node.value:
-        key = loader.construct_object(key_node, deep=True)
-        if not isinstance(key, Hashable):
-            raise yaml.constructor.ConstructorError(None, None, "not a name", key_node.start_mark)
-        if key in result:
-            raise yaml.constructor.ConstructorError(None, None, f"{key} appears twice", key_node.start_mark)
-        result[key] = loader.construct_object(value_node, deep=True)
-    # Left empty is the same as left out, so a template can list settings without filling them in.
-    return {key: value for key, value in result.items() if value is not None}
-
-
-_Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
 
 
 # ─── Reading ─────────────────────────────────────────────────────────────────────
@@ -112,7 +81,7 @@ class _Reader:
     def yaml(self, file: Path, text: str, first_line: int = 1) -> Any:
         """The parsed text, or None if it could not be read, in which case the problem is recorded."""
         try:
-            data = yaml.load(text, Loader=_Loader)  # noqa: S506 - _Loader is a SafeLoader
+            data = yaml_text.load(text)
         except yaml.YAMLError as exc:
             mark = getattr(exc, "problem_mark", None)
             problem = str(getattr(exc, "problem", ""))
@@ -169,18 +138,18 @@ class _Reader:
             text = self.text(file)
             if text is None:
                 continue
-            opening, _, rest = text.partition("\n")
-            head, closing, body = rest.partition("\n---")
-            if opening.strip() != "---" or not closing:
+            parts = _split(text)
+            if parts is None:
                 self.problem(file, "", "Start the file with settings between two lines of ---")
                 continue
+            head, body = parts
             data = self.yaml(file, head, first_line=2)
             if data is None:
                 continue
             if isinstance(data, dict):
                 for reserved in {"slug", "body"} & data.keys():
                     self.problem(file, reserved, "Leave this out. It comes from the file itself.")
-                data = {**data, "slug": file.stem, "body": body.partition("\n")[2]}
+                data = {**data, "slug": file.stem, "body": body}
             if item := self.item(file, "", model, data):
                 found.append(item)
         return found
@@ -202,6 +171,13 @@ class _Reader:
                 if point := self.item(file, f"{where} › {day}", MetricPoint, raw):
                     points.append(point)
         return metrics, points
+
+
+def _split(text: str) -> tuple[str, str] | None:
+    """The settings of a page, and its text."""
+    opening, _, rest = text.partition("\n")
+    head, closing, body = rest.partition("\n---")
+    return (head, body.partition("\n")[2]) if opening.strip() == "---" and closing else None
 
 
 def _nth(name: str, index: int) -> str:
@@ -272,32 +248,10 @@ def read(folder: Path, public: Path | None = None) -> Content:
 # ─── Writing ─────────────────────────────────────────────────────────────────────
 
 
-class _Dumper(yaml.SafeDumper):
-    pass
-
-
-def _string(dumper: _Dumper, value: str) -> yaml.Node:
-    return dumper.represent_scalar("tag:yaml.org,2002:str", value, style="|" if "\n" in value else None)
-
-
-def _number(dumper: _Dumper, value: Decimal) -> yaml.Node:
-    if value == value.to_integral_value():
-        return dumper.represent_int(int(value))
-    return dumper.represent_scalar("tag:yaml.org,2002:float", f"{value:f}".rstrip("0"))
-
-
-def _sequence(dumper: _Dumper, value: list[Any]) -> yaml.Node:
-    on_one_line = all(isinstance(item, str) for item in value)
-    return dumper.represent_sequence("tag:yaml.org,2002:seq", value, flow_style=on_one_line)
-
-
-_Dumper.add_representer(str, _string)
-_Dumper.add_representer(Decimal, _number)
-_Dumper.add_representer(list, _sequence)
-
-
-def _yaml(data: object) -> str:
-    return yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=100)
+@dataclass(frozen=True)
+class _Page:
+    settings: Settings
+    text: str
 
 
 def in_order[T: (Link, Service, Testimonial, Metric, Goal)](items: Iterable[T]) -> list[T]:
@@ -309,40 +263,69 @@ def in_order[T: (Link, Service, Testimonial, Metric, Goal)](items: Iterable[T]) 
     return [item.model_copy(update={"position": index}) for index, item in enumerate(sorted(items, key=rank))]
 
 
-def _settings(item: Editable, *, skip: Sequence[str] = ("position",)) -> dict[str, Any]:
-    return item.model_dump(exclude_defaults=True, exclude=set(skip))
-
-
-def _list(items: Sequence[dict[str, Any]]) -> str:
-    # A blank line between items, because that is how anyone would write it by hand.
-    return "\n".join(_yaml([item]) for item in items) if items else "[]\n"
-
-
-def render(content: Content) -> dict[str, str]:
-    """The folder as file names and text. Reading it back gives the same content."""
-    files = {"profile.yaml": _yaml(content.profile.model_dump())}
-    for name, items in (
-        ("links", in_order(content.links)),
-        ("services", in_order(content.services)),
-        ("testimonials", in_order(content.testimonials)),
-    ):
-        files["profile.yaml"] += "\n" + _yaml({name: [_settings(item) for item in items]})
-
-    points: dict[str, dict[date, Decimal]] = {}
-    for point in sorted(content.metric_points, key=lambda p: p.day):
-        points.setdefault(point.metric, {})[point.day] = point.value
-    files["growth.yaml"] = _list(
-        [{**_settings(m), "points": points.get(m.slug, {})} for m in in_order(content.metrics)]
+def _tidy(content: Content) -> Content:
+    """The same content, with every list in the order its file should have."""
+    return content.model_copy(
+        update={
+            "links": in_order(content.links),
+            "services": in_order(content.services),
+            "testimonials": in_order(content.testimonials),
+            "metrics": in_order(content.metrics),
+            "goals": in_order(content.goals),
+            "log_entries": sorted(content.log_entries, key=lambda e: (-e.day.toordinal(), e.title)),
+        }
     )
-    files["goals.yaml"] = _list([_settings(goal) for goal in in_order(content.goals)])
-    newest_first = sorted(content.log_entries, key=lambda e: (-e.day.toordinal(), e.title))
-    files["log.yaml"] = _list([_settings(entry) for entry in newest_first])
 
+
+def _settings(item: Editable, *, skip: Sequence[str] = ("position",)) -> Settings:
+    settings: Settings = {}
+    for name, field in type(item).model_fields.items():
+        value = getattr(item, name)
+        if name not in skip:
+            settings[name] = value if field.is_required() or value != field.get_default() else Default(value)
+    return settings
+
+
+def _files(content: Content) -> dict[str, Settings | list[Settings] | _Page]:
+    """What every file has to say."""
+    points: dict[str, dict[date, Decimal]] = {metric.slug: {} for metric in content.metrics}
+    for point in sorted(content.metric_points, key=lambda point: point.day):
+        points[point.metric][point.day] = point.value
+
+    files: dict[str, Settings | list[Settings] | _Page] = {
+        "profile.yaml": {
+            **_settings(content.profile),
+            "links": [_settings(link) for link in content.links],
+            "services": [_settings(service) for service in content.services],
+            "testimonials": [_settings(testimonial) for testimonial in content.testimonials],
+        },
+        "growth.yaml": [{**_settings(metric), "points": points[metric.slug]} for metric in content.metrics],
+        "goals.yaml": [_settings(goal) for goal in content.goals],
+        "log.yaml": [_settings(entry) for entry in content.log_entries],
+    }
     for folder, pages in (("work", content.work), ("writing", content.posts)):
         for page in pages:
-            head = _yaml(_settings(page, skip=("slug", "body")))
-            files[f"{folder}/{page.slug}.md"] = f"---\n{head}---\n\n{page.body}\n"
+            files[f"{folder}/{page.slug}.md"] = _Page(_settings(page, skip=("slug", "body")), page.body)
     return files
+
+
+def _new_text(says: Settings | list[Settings] | _Page) -> str:
+    if isinstance(says, _Page):
+        return f"---\n{yaml_text.dump(says.settings)}---\n\n{says.text}\n"
+    return HEADER + yaml_text.dump(says)
+
+
+def _changed_text(file: Path, old: Any, new: Settings | list[Settings] | _Page) -> str:
+    """Your file with the new values in it."""
+    text = file.read_text(encoding="utf-8-sig")
+    try:
+        if not isinstance(new, _Page):
+            return yaml_text.update(text, old, new)
+        head, body = _split(text) or ("", "")
+        head = yaml_text.update(head, old.settings, new.settings)
+        return f"---\n{head}---\n{body if old.text == new.text else f'\n{new.text}\n'}"
+    except yaml.YAMLError:  # an item that makes no sense without the rest of the file
+        return _new_text(new)
 
 
 @dataclass(frozen=True)
@@ -357,39 +340,52 @@ class FileChanges:
 def compare(folder: Path, content: Content) -> FileChanges:
     """What has to change for the folder to hold this content.
 
-    Compares meaning, not text, so a file that already says the same thing keeps your comments.
+    Compares meaning, not text. A file that already says the same thing is left alone, and in the others
+    only the settings that differ change, so your comments stay.
     """
-    after = render(content)
-    try:
-        before = render(read(folder))
-    except ContentProblems:
-        before = {}
+    wanted = _files(_tidy(content))
     pages = [
         page.relative_to(folder).as_posix()
         for section in ("work", "writing")
         for page in sorted((folder / section).glob("*.md"))
         if not page.name.startswith("_")
     ]
+    remove = [name for name in pages if name not in wanted]
+    try:
+        found = read(folder)
+    except ContentProblems:
+        return FileChanges({name: _new_text(says) for name, says in wanted.items()}, remove)
+
+    current, tidy = _files(found), _files(_tidy(found))
+    different = [name for name, says in wanted.items() if tidy.get(name) != says]
+    changed = {
+        name: _changed_text(folder / name, current[name], wanted[name])
+        for name in different
+        if name in current
+    }
+    # Read the result back before anything is saved. A file that would say something else is written anew.
+    result = _read_back(folder, FileChanges(changed, remove))
+    correct = {name for name in changed if result.get(name) == wanted[name]}
     return FileChanges(
-        write={name: text for name, text in after.items() if before.get(name) != text},
-        remove=[name for name in pages if name not in after],
+        {name: changed[name] if name in correct else _new_text(wanted[name]) for name in different}, remove
     )
 
 
-def _opening_comments(file: Path) -> str:
-    """The explanation at the top of a file, so rewriting the file does not lose it."""
-    if not file.exists():
-        return HEADER
-    lines = file.read_text(encoding="utf-8-sig").splitlines()
-    comments = "\n".join(takewhile(lambda line: not line or line.startswith("#"), lines)).strip()
-    return f"{comments}\n\n" if comments else HEADER
+def _read_back(folder: Path, changes: FileChanges) -> dict[str, Any]:
+    """What the files would say after these changes."""
+    with TemporaryDirectory() as name:
+        copy = Path(shutil.copytree(folder, Path(name) / folder.name))
+        write(copy, changes)
+        try:
+            return _files(_tidy(read(copy)))
+        except ContentProblems:
+            return {}
 
 
 def write(folder: Path, changes: FileChanges) -> None:
     for name, text in changes.write.items():
         file = folder / name
         file.parent.mkdir(parents=True, exist_ok=True)
-        opening = _opening_comments(file) if file.suffix == ".yaml" else ""
-        file.write_text(opening + text, encoding="utf-8", newline="\n")
+        file.write_text(text, encoding="utf-8", newline="\n")
     for name in changes.remove:
         (folder / name).unlink()

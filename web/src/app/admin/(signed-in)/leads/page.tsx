@@ -15,6 +15,7 @@ import { readAdmin } from "@/lib/session";
 type Lead = Schemas["Lead"];
 
 export const metadata: Metadata = { title: "Enquiries" };
+export const instant = false; // `loading.tsx` one folder up covers the way here.
 
 const filters = { all: "All", ...leadStatuses };
 const AT_ONCE = 20;

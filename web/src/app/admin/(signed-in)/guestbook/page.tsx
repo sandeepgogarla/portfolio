@@ -11,6 +11,7 @@ import { messageStatuses } from "@/lib/labels";
 import { readAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Guestbook" };
+export const instant = false; // `loading.tsx` one folder up covers the way here.
 
 const emptyNotes = {
   pending: "No messages are waiting. New ones stay here until you decide.",

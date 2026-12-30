@@ -9,6 +9,7 @@ import { profileFields } from "@/lib/collections";
 import { readAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Profile" };
+export const instant = false; // `loading.tsx` one folder up covers the way here.
 
 export default async function ProfilePage() {
   const profile = await readAdmin<Schemas["Profile"]>("/profile");
