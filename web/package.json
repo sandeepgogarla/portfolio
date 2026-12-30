@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.18 <27"
   },
   "scripts": {
     "dev": "next dev",
@@ -36,13 +36,16 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
   "overrides": {
-    "playwright-core": "1.63.0"
+    "playwright-core": "1.63.0",
+    "eslint-config-next": {
+      "eslint": "$eslint"
+    }
   }
 }

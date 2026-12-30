@@ -6,7 +6,7 @@ import { API, API_SECRET, PASSWORD, SITE } from "./e2e/settings";
 // database is deleted first, so its name has to contain "test".
 const env = {
   DATABASE_URL:
-    process.env.E2E_DATABASE_URL ?? "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio_test_site",
+    process.env.TEST_DATABASE_URL ?? "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio_test",
   ADMIN_PASSWORD: PASSWORD,
   API_URL: API,
   API_SECRET,

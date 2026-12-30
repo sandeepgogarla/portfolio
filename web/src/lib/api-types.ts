@@ -438,7 +438,7 @@ export interface paths {
         };
         /**
          * Ready
-         * @description The process can do its job: this runs a real query.
+         * @description The process can do its job for the site: they share a secret, and this runs a real query.
          */
         get: operations["ready_readyz_get"];
         put?: never;
@@ -2567,7 +2567,9 @@ export interface operations {
     ready_readyz_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2580,6 +2582,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

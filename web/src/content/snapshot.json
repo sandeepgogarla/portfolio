@@ -106,7 +106,22 @@
         "featured": true
       }
     ],
-    "posts": [],
+    "posts": [
+      {
+        "slug": "how-this-site-works",
+        "title": "How this site works",
+        "summary": "The year as a ruler, text files that fill a database, and pages that stay up when the server does not.",
+        "published_on": "2026-12-30",
+        "tags": [
+          "nextjs",
+          "python",
+          "postgres"
+        ],
+        "cover": "",
+        "cover_alt": "",
+        "view_count": 0
+      }
+    ],
     "years": [
       2027,
       2026
@@ -179,7 +194,23 @@
       "body": "This is a sample. Open `content/work/your-product.md`, give the file the name you want in the address, and\nwrite about something you made.\n\n## The problem\n\nWho has it, and what do they do about it today?\n\n## What I built\n\nWhat does it do? What did you leave out on purpose? A picture says a lot here:\n\n```md\n![What the picture shows](/covers/my-product.png)\n```\n\n## What happened\n\nWhat changed for the people who use it? Use numbers if you have them, and only if you can show them."
     }
   ],
-  "posts": [],
+  "posts": [
+    {
+      "slug": "how-this-site-works",
+      "title": "How this site works",
+      "summary": "The year as a ruler, text files that fill a database, and pages that stay up when the server does not.",
+      "published_on": "2026-12-30",
+      "tags": [
+        "nextjs",
+        "python",
+        "postgres"
+      ],
+      "cover": "",
+      "cover_alt": "",
+      "view_count": 0,
+      "body": "This site does one unusual thing: it counts a year in public. The rest of it is meant to stay out of your way.\nHere is how both halves work.\n\n## The line at the top\n\nThe ruler at the top of every page is the year, with one tick for each day. The days that have passed are in\ncolour, and the rest are grey. A tick is longer when something happened that day: a launch, a post or a line\nin the log.\n\nThe colour means something too. It goes once around the colour wheel in a year, so every day has its own, and\nthe whole site takes the colour of today. That is one line of arithmetic:\n\n```ts\nconst hueOf = (day: Day) =>\n  Math.round((610 - (360 * (dayOfYear(day) - 1)) / daysIn(yearOf(day))) % 360);\n```\n\nColours that change every day could make text hard to read on some Tuesday in March, and nobody would know\nuntil then. So a test tries every colour of the year, in light and in dark. The first time it ran, it found a\ngrey that was slightly too light.\n\n## Two ways to change it\n\nEverything the site says is in a folder of text files:\n\n```text\ncontent/\n  profile.yaml    who this is about\n  work/           one file for each project\n  writing/        one file for each post\n  goals.yaml      what the year should bring\n  growth.yaml     numbers over time\n  log.yaml        one line for each day worth remembering\n```\n\nOne command checks these files and puts them on the site. Away from the computer, there is a page to sign in\nand write in the browser instead. Both end up in the same database. If the same thing was changed in both\nplaces, the command stops and asks which version to keep.\n\n## What happens when you open a page\n\n| What you see | Where it comes from |\n| --- | --- |\n| The page itself | A finished file, made again when something on it changes |\n| Today on the ruler | Your browser, because only it knows what day it is where you are |\n| The views of a post | The database, a moment after the page has opened |\n\nReading a page does not wait for the database, so it opens quickly, and a busy day costs nothing extra. If the\ndatabase is down, the last good version of every page stays up until it is back.\n\n## What it knows about you\n\nNot much. There is no tracking script, and reading sets no cookies. To count you only once a day, the server\nkeeps a scrambled version of your address[^1] and deletes it a few days later. If you pick light or dark, that\nchoice stays in your browser.\n\n## What it is made of\n\nThe pages are made with [Next.js](https://nextjs.org). Behind them is an API in Python, written with\n[FastAPI](https://fastapi.tiangolo.com), and a [Postgres](https://www.postgresql.org) database. The API answers\nonly to the site, not to the internet.\n\nThe idea of a small and quiet personal site comes from [dhravya.dev](https://dhravya.dev). The code of this one\nis [on GitHub](https://github.com/sandeepgogarla/portfolio).\n\n[^1]: It is mixed with a secret key before it is stored. Without that key, even trying every address there is\n    does not tell you who was here."
+    }
+  ],
   "years": [
     {
       "year": 2027,
@@ -250,7 +281,7 @@
         "products": 0,
         "projects": 0,
         "clients": 0,
-        "writing": 0
+        "writing": 1
       },
       "goals": [],
       "metrics": [
@@ -275,6 +306,12 @@
           "kind": "log",
           "title": "Started building this site",
           "href": "/work/this-website"
+        },
+        {
+          "day": "2026-12-30",
+          "kind": "wrote",
+          "title": "How this site works",
+          "href": "/writing/how-this-site-works"
         }
       ]
     }

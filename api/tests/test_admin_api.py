@@ -43,10 +43,10 @@ def filled(path: str) -> str:
 
 
 @pytest.mark.parametrize(("method", "path"), every_route())
-def test_nothing_but_the_health_checks_answers_strangers(client: TestClient, method: str, path: str) -> None:
+def test_nothing_but_healthz_answers_strangers(client: TestClient, method: str, path: str) -> None:
     for headers in ({}, {"x-api-key": "wrong"}, {"x-api-key": ""}):
         response = client.request(method, filled(path), headers=headers, json={})
-        if path in {"/healthz", "/readyz"}:
+        if path == "/healthz":
             assert response.status_code == 200
         else:
             assert response.status_code == 401

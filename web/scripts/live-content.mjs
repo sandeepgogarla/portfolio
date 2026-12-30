@@ -16,6 +16,8 @@ async function fetchLive() {
   const response = await fetch(new URL("/api/snapshot", site), {
     headers: { authorization: `Bearer ${API_SECRET}` },
     signal: AbortSignal.timeout(20_000),
+  }).catch(() => {
+    throw new Error(`${site} did not answer`);
   });
   if (!response.ok) throw new Error(`${site} answered ${response.status}`);
   const live = await response.json();

@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
+from psycopg import sql
 
 DATABASE = os.environ.get(
     "TEST_DATABASE_URL", "postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio_test"
@@ -52,9 +53,18 @@ TODAY = date.today()  # noqa: DTZ011 - the sample profile below uses UTC, and so
 YEAR = TODAY.year
 
 
+def imitate_supabase(conn: db.Connection) -> None:
+    """Supabase hands every new table to two roles that anybody on the internet can use."""
+    for role in ("anon", "authenticated"):
+        if conn.execute("select from pg_roles where rolname = %s", [role]).fetchone() is None:
+            conn.execute(sql.SQL("create role {} nologin").format(sql.Identifier(role)))
+    conn.execute("alter default privileges grant all on tables to anon, authenticated")
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _schema() -> Iterator[None]:
     with db.transaction() as conn:
+        imitate_supabase(conn)
         conn.execute("drop schema public cascade; create schema public;")
         migrate.run(conn)
     yield

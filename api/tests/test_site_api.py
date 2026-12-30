@@ -283,12 +283,12 @@ def test_a_wrong_or_unreachable_database(
     settings(database_url=url)
     monkeypatch.setattr(db, "CONNECT_WAIT", 0.3)
     try:
-        response = Api(client)("GET", "/v1/site")
-        assert response.status_code == 503
-        assert response.json()["error"]["code"] == code
-        assert "127.0.0.1" not in response.text
+        for path in ("/v1/site", "/readyz"):
+            response = Api(client)("GET", path)
+            assert response.status_code == 503
+            assert response.json()["error"]["code"] == code
+            assert "127.0.0.1" not in response.text
         assert client.get("/healthz").status_code == 200
-        assert client.get("/readyz").status_code == 503
     finally:
         db.close()
 
@@ -309,12 +309,12 @@ def test_a_bug_answers_politely_and_keeps_its_details_in_the_log(
     assert response.headers["x-request-id"] == "abc-123"
 
 
-def test_health(client: TestClient, database: Content) -> None:
+def test_health(api: Api, client: TestClient, database: Content) -> None:
     assert client.get("/healthz").json()["status"] == "ok"
-    ready = client.get("/readyz").json()
-    assert ready["status"] == "ok"
-    assert ready["pool"]["pool_max"] == 4
-    assert SECRET not in client.get("/readyz").text
+    ready = api("GET", "/readyz")
+    assert ready.json()["status"] == "ok"
+    assert ready.json()["pool"]["pool_max"] == 4
+    assert SECRET not in ready.text
 
 
 def test_dates_travel_as_plain_days(api: Api) -> None:

@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -13,6 +13,7 @@ from . import db, errors, logs
 from .config import get_settings
 from .errors import ApiError
 from .routes import admin, jobs, public
+from .security import require_api_secret
 
 
 class RequestLog:
@@ -94,9 +95,9 @@ def create_app() -> FastAPI:
         """The process answers. Says nothing about the database, so a database blip never restarts it."""
         return Health(status="ok")
 
-    @app.get("/readyz", tags=["health"])
+    @app.get("/readyz", tags=["health"], dependencies=[Depends(require_api_secret)])
     def ready() -> Health:
-        """The process can do its job: this runs a real query."""
+        """The process can do its job for the site: they share a secret, and this runs a real query."""
         with db.transaction() as conn:
             conn.execute("select 1 from content_sync limit 1")
         return Health(status="ok", pool=db.pool_stats())

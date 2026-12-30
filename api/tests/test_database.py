@@ -13,6 +13,11 @@ from .conftest import TODAY, everything, stored
 
 
 def test_supabases_public_api_can_read_nothing(conn: Connection) -> None:
+    conn.execute("create table unguarded (id int)")
+    exposed = conn.execute("select has_table_privilege('anon', 'unguarded', 'select') as readable").fetchone()
+    assert exposed == {"readable": True}, "The test database no longer behaves like Supabase"
+    conn.execute("drop table unguarded")
+
     unprotected = conn.execute(
         "select relname from pg_class where relnamespace = 'public'::regnamespace "
         "and relkind = 'r' and not relrowsecurity"
